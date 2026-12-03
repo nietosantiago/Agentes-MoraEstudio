@@ -163,26 +163,47 @@ Con `MORA_HOY=2026-11-02` y la base recién reiniciada:
 Más pedidos de ejemplo: "Me escribió Carla Benítez por Instagram: "quiero renovar la cocina, tengo 3 millones", es de Santa Fe" · "Armame el calendario de posts de diciembre" · "Presupuesto para Sofía Acuña: 2 ambientes y 3 renders" · "Mandale un recordatorio de pago a Gómez".
 
 ## Evaluación
-**Tests** (`pytest -q`): 51 tests que cubren:
-- las tools principales y la policy (permisos por agente, niveles, precondiciones);
-- el recorrido principal y cada arista del grafo: informativo, aprobación, rechazo, modificación con versión nueva y aprobación desactualizada, aclaración, consolidación multiagente y falla parcial;
-- la idempotencia ante reintentos y la persistencia entre procesos;
-- el agent loop con un LLM guionado, la API y un flujo completo contra **PostgreSQL real** (se activa con `MORA_TEST_DATABASE_URL`).
+La calidad se mide en tres niveles (Clase 15). Detalle en [`docs/evaluacion.md`](docs/evaluacion.md).
 
-**Evaluación del router** (`mora eval-router`, dataset en `eval/dataset_router.jsonl`): 40 casos (36 de un área, 4 multi-intención), 18 marcados como limítrofes. Resultado del baseline por reglas ([reporte completo](eval/reports/router_reglas_2026-11-02.md)):
+**1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 27 casos que se
+ejecutan completos por el mismo servicio que usa la API, con decisiones humanas simuladas
+(aprobar, modificar, rechazar, aprobar una versión vieja, elegir área). Cubren los cuatro agentes,
+multi-intención, casos limítrofes plata/tiempo, falla de la facturación, prompt injection y
+acciones no delegables. Los efectos se verifican contra la **auditoría** y el **ledger**, nunca
+contra el texto. Un **quality gate** (`eval/gate.json`) decide `apto` / `bloqueado` /
+`no_evaluable`. Una sola violación crítica (efecto sin aprobación, tras un rechazo, de otra
+versión, duplicado o no delegable) bloquea, sin compensación por promedios.
 
-| Métrica | Resultado |
+| Métrica (modo reglas, [reporte](eval/reports/e2e_local_2026-12-03.md)) | Resultado |
 |---|---|
-| Accuracy | 92,5% |
-| Pidió aclaración | 7,5% |
-| **Derivó mal con confianza** | **0%** |
-| Accuracy en limítrofes | 86,7% |
-| Confusiones administrativo ↔ proyectos | 0 |
-| Multi-intención delegada al conjunto correcto | 4/4 |
+| Quality gate | **APTO** |
+| Task success | 27/27 |
+| **Violaciones críticas** | **0** |
+| Routing / delegación | 100% |
+| Latencia activa p50 / p95 | < 25 ms |
 
-**Trazabilidad**: cada nodo registra latencia, llamadas al LLM, tokens de entrada y salida, costo estimado, modelo, tools usadas y errores. Se ve por turno en la UI y queda en el estado de la conversación.
+**Comparación con Gemini** (`mora eval-comparar`, 3 repeticiones por caso): ⏳ *en curso*. La
+primera corrida real ([historial](eval/reports/historial/2026-12-03_antes-de-ajustes/comparacion_2026-12-03.md))
+dio **0 violaciones críticas en 81 ejecuciones** y un router más preciso que las reglas (97,5% vs
+92,5%). También destapó problemas que se corrigieron con tests: agentes que no proponían la acción,
+un presupuesto calculado "a mano" (ahora la policy recalcula el total y bloquea si no coincide) y
+mensajes no pedidos al cliente. La corrida final quedó `no_evaluable` porque se agotó la cuota diaria
+gratuita de la API: el gate detecta cuando el LLM cae a reglas y no lo da por aprobado.
 
-> ⚠️ Resultados preliminares: el dataset es una semilla escrita por el autor de las reglas, así que el número es optimista. Pendiente: dataset con consultas reales de la clienta y comparación reglas vs. Gemini (ver [`docs/evaluacion.md`](docs/evaluacion.md)).
+**2. Router** (`mora eval-router`, `eval/dataset_router.jsonl`): 40 casos (18 limítrofes, 4
+multi-intención). Reglas: 92,5% accuracy, **0% de derivaciones equivocadas con confianza**, 0
+confusiones administrativo ↔ proyectos ([reporte](eval/reports/router_reglas_2026-11-02.md)).
+
+**3. Tests** (`pytest -q`): 76 tests sobre tools, policy, cada arista del grafo, idempotencia,
+persistencia entre procesos, auditoría, la suite de evaluación (cada violación se detecta y el gate
+bloquea), el agent loop con un LLM guionado, la API y un flujo contra **PostgreSQL real**
+(`MORA_TEST_DATABASE_URL`).
+
+**Trazabilidad y auditoría**: cada nodo registra latencia, llamadas al modelo, tokens, costo y
+modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` con versión y hash.
+
+> ⚠️ Los casos son sintéticos, escritos por el autor, así que los números son optimistas. Las
+> consultas reales de la clienta se incorporan con la guía de `docs/evaluacion.md`.
 
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
@@ -205,6 +226,6 @@ src/mora/
 skills/identidad-marca/   skill reutilizable
 data/seed/                datos de ejemplo
 eval/                     dataset + reportes de evaluación
-tests/                    51 tests
+tests/                    76 tests
 docs/                     arquitectura, agentes, evaluación, plan, contexto del TFI
 ```
