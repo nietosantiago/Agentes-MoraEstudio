@@ -1,5 +1,8 @@
 """Registro de auditoría: evidencia completa y sin duplicados del ciclo HITL (feature 001, fase 2)."""
+import pytest
+
 from mora import auditoria
+from mora.service import Conflicto
 
 from .conftest import aprobar, conversar
 
@@ -32,7 +35,8 @@ def test_modificacion_registra_versiones_y_el_efecto_usa_la_aprobada(svc, deps):
 
 def test_version_vieja_y_rechazo_no_dejan_efectos(svc, deps):
     th, v = conversar(svc, "Facturale el saldo a Martín Gómez")
-    svc.decidir(th, {"decision": "aprobado", "accion_hash": "hash-viejo"})
+    with pytest.raises(Conflicto):
+        svc.decidir(th, {"decision": "aprobado", "accion_hash": "hash-viejo"})
     svc.decidir(th, {"decision": "rechazado", "accion_hash": v["pendiente"]["accion_hash"]})
     ev = auditoria.eventos(deps.db, th)
     resultados = [e["detalle"].get("resultado") for e in ev if e["tipo"] == "decision"]

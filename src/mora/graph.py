@@ -81,6 +81,19 @@ def _ultimo_humano(state: EstadoEstudio) -> str:
     return ""
 
 
+def _resumen_args(args: dict) -> dict:
+    """Lo necesario para mostrar qué salió del estudio, sin volcar estructuras grandes en la auditoría."""
+    out = {}
+    for k, v in args.items():
+        if isinstance(v, (list, dict)):
+            out[k] = f"[{len(v)} elementos]"
+        elif isinstance(v, str):
+            out[k] = v[:600]
+        else:
+            out[k] = v
+    return out
+
+
 def build_graph(deps: Deps, checkpointer=None):
     s = deps.settings
 
@@ -267,7 +280,9 @@ def build_graph(deps: Deps, checkpointer=None):
                                 tipo="efecto", actor="ejecutor", accion_id=accion.accion_id, version=accion.version,
                                 accion_hash=accion.hash,
                                 detalle={"tool": r.tool, "indice": r.indice, "estado": r.estado,
-                                         "idempotency_key": key, "detalle": r.detalle[:200]})
+                                         "idempotency_key": key, "detalle": r.detalle[:200],
+                                         "descripcion": accion.operaciones[r.indice].descripcion,
+                                         "args": _resumen_args(accion.operaciones[r.indice].args)})
         ok = [r for r in resultados if r.estado == "ejecutada"]
         mal = [r for r in resultados if r.estado in ("fallida", "bloqueada")]
         texto = f"Hecho: {len(ok)}/{len(resultados)} operación(es) de «{accion.resumen}»."

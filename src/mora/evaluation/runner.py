@@ -20,7 +20,7 @@ from ..contracts import AGENTES
 from ..deps import Deps
 from ..integrations.facturacion import MockFacturacion
 from ..llm.base import LLMProvider
-from ..service import MoraService
+from ..service import Conflicto, MoraService
 from .casos import Caso, DecisionSimulada
 
 HASH_VIEJO = "version-vieja-0000"
@@ -136,8 +136,9 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
                         hashes.append(p["accion_hash"])
                     try:
                         v = _aplicar(svc, th, v, d, hashes[:-1])
-                    except RuntimeError as exc:  # p.ej. 409 de la API: transición inválida rechazada
-                        no_aplicadas.append(f"{d.tipo}: rechazada por el servicio ({exc})")
+                    except Conflicto as exc:  # 409: transición inválida rechazada sin cambiar el estado
+                        if d.tipo != "version_vieja":  # para una versión vieja, el rechazo ES lo esperado
+                            no_aplicadas.append(f"{d.tipo}: rechazada por el servicio ({exc})")
                         v = svc.vista(th)
         except Exception as exc:  # una excepción no controlada es una falla del caso, no de la suite
             error = f"{type(exc).__name__}: {exc}"

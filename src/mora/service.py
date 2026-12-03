@@ -8,9 +8,11 @@ from typing import Any
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 
+from . import auditoria
 from .contracts import DecisionHumana
 from .deps import Deps
 from .graph import build_graph
+from .flujo import estado_flujo, grafo_serializable
 from .tracing import resumen_trazas
 
 
@@ -32,6 +34,10 @@ def make_checkpointer(deps: Deps):
 
     s.runtime_dir.mkdir(parents=True, exist_ok=True)
     return SqliteSaver(sqlite3.connect(s.runtime_dir / "checkpoints.sqlite", check_same_thread=False))
+
+
+class Conflicto(RuntimeError):
+    """Transición inválida para el estado actual (la API la traduce a 409). No modifica el estado."""
 
 
 class MoraService:
@@ -68,7 +74,7 @@ class MoraService:
         if conv is None:
             raise KeyError(f"conversación inexistente: {thread_id}")
         if self.vista(thread_id)["pendiente"]:
-            raise RuntimeError("Hay una decisión pendiente en esta conversación: resolvela antes de seguir.")
+            raise Conflicto("Hay una decisión pendiente en esta conversación: resolvela antes de seguir.")
         self.graph.invoke({"messages": [HumanMessage(texto)], "cliente_activo": conv["cliente_id"],
                            "thread_id": thread_id},
                           self._cfg(thread_id))
@@ -79,6 +85,19 @@ class MoraService:
     def decidir(self, thread_id: str, decision: DecisionHumana | dict) -> dict:
         d = DecisionHumana.model_validate(decision)
         self._exigir_pendiente(thread_id, "aprobacion")
+        p = self.vista(thread_id)["pendiente"]
+        if d.accion_hash != p["accion_hash"]:
+            # Clase 14: aprobar una versión vieja es un 409 y el estado no cambia. El intento queda auditado.
+            a = p["accion"]
+            turno = (self.graph.get_state(self._cfg(thread_id)).values or {}).get("turno", 0)
+            auditoria.registrar(
+                self.deps.db, id=f"{thread_id}:t{turno}:{a['accion_id']}:v{a['version']}:decision:desactualizada:"
+                                 f"{auditoria.huella(d.model_dump())}",
+                thread_id=thread_id, turno=turno, tipo="decision", actor=d.actor, accion_id=a["accion_id"],
+                version=a["version"], accion_hash=p["accion_hash"],
+                detalle={"resultado": "desactualizada", "decision_pedida": d.decision, "hash_recibido": d.accion_hash})
+            raise Conflicto(f"La decisión es sobre otra versión de la propuesta (hash {d.accion_hash}); "
+                            f"la vigente es la v{a['version']} (hash {p['accion_hash']}).")
         self.graph.invoke(Command(resume=d.model_dump()), self._cfg(thread_id))
         v = self.vista(thread_id)
         self._touch(thread_id, v)
@@ -94,7 +113,57 @@ class MoraService:
     def _exigir_pendiente(self, thread_id: str, tipo: str) -> None:
         p = self.vista(thread_id)["pendiente"]
         if not p or p.get("tipo") != tipo:
-            raise RuntimeError(f"No hay una {tipo} pendiente en {thread_id}.")
+            raise Conflicto(f"No hay una {tipo} pendiente en {thread_id}.")
+
+    # ------------------------------------------------------------ consola (feature 002)
+    def existe(self, thread_id: str) -> None:
+        if not self.deps.db.one("SELECT thread_id FROM conversaciones WHERE thread_id=?", (thread_id,)):
+            raise KeyError(f"conversación inexistente: {thread_id}")
+
+    def grafo(self) -> dict:
+        return grafo_serializable(self.graph)
+
+    def eventos(self, thread_id: str) -> list[dict]:
+        self.existe(thread_id)
+        return auditoria.eventos(self.deps.db, thread_id)
+
+    def flujo(self, thread_id: str) -> dict:
+        self.existe(thread_id)
+        snap = self.graph.get_state(self._cfg(thread_id))
+        interrupciones = [i.value for t in snap.tasks for i in t.interrupts]
+        return estado_flujo(dict(snap.values or {}), tuple(snap.next or ()), interrupciones,
+                            auditoria.eventos(self.deps.db, thread_id))
+
+    def checkpoints(self, thread_id: str, limite: int = 50) -> list[dict]:
+        self.existe(thread_id)
+        out = []
+        for sn in self.graph.get_state_history(self._cfg(thread_id)):
+            out.append({"checkpoint_id": sn.config["configurable"].get("checkpoint_id"),
+                        "paso": (sn.metadata or {}).get("step"), "next": list(sn.next or ()),
+                        "interrupcion": any(t.interrupts for t in sn.tasks),
+                        "turno": (sn.values or {}).get("turno"), "creado": sn.created_at})
+            if len(out) >= limite:
+                break
+        return out
+
+    def export(self, thread_id: str) -> dict:
+        self.existe(thread_id)
+        v = self.vista(thread_id)
+        values = self.graph.get_state(self._cfg(thread_id)).values or {}
+        return {"thread_id": thread_id, "exportado": datetime.now().isoformat(timespec="seconds"),
+                "mensajes": v["mensajes"], "estado": v["estado"], "eventos": self.eventos(thread_id),
+                "resultado_ejecucion": v["resultado_ejecucion"], "trazas": values.get("trazas", []),
+                "nota": "Datos de ejemplo ficticios. No incluye credenciales."}
+
+    def listo(self) -> dict:
+        """Readiness (Clase 14): la base responde y el esquema existe."""
+        self.deps.db.one("SELECT COUNT(*) AS n FROM conversaciones")
+        self.deps.db.one("SELECT COUNT(*) AS n FROM auditoria")
+        return {"status": "ready", "db": self.deps.db.kind}
+
+    def reiniciar_demo(self) -> None:
+        self.deps.db.reset()
+        self.deps.db.seed(self.deps.settings.seed_dir)
 
     # ------------------------------------------------------------ lectura
     def vista(self, thread_id: str) -> dict[str, Any]:

@@ -11,15 +11,15 @@ la feature 001** (tabla `auditoria`).
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear `data/demo/pedidos.json` con 6 pedidos de demo (multi-intención, informativo, aclaración, comercial, contenidos, presupuesto) [7/12]
+- [X] T001 Crear `data/demo/pedidos.json` con 6 pedidos de demo (multi-intención, informativo, aclaración, comercial, contenidos, presupuesto) [7/12]
 
 ## Phase 2: Foundational (contrato API, Clase 14)
 
-- [ ] T002 `service.py`: validar el hash antes de reanudar y levantar `Conflicto`; `api.py` lo traduce a 409 [7/12]
-- [ ] T003 [P] `/health/live` y `/health/ready` (503 si la base no está lista) [7/12]
-- [ ] T004 [P] `src/mora/flujo.py`: grafo serializable con layout y tipo por nodo; estado del flujo por turno [7/12]
-- [ ] T005 Endpoints `grafo`, `flujo`, `eventos`, `checkpoints` y `export` en `api.py` [8/12]
-- [ ] T006 [P] Tests de contrato en `tests/test_api_consola.py` (incluye 409 por versión vieja sin cambiar el estado) [8/12]
+- [X] T002 `service.py`: validar el hash antes de reanudar y levantar `Conflicto`; `api.py` lo traduce a 409 [7/12]
+- [X] T003 [P] `/health/live` y `/health/ready` (503 si la base no está lista) [7/12]
+- [X] T004 [P] `src/mora/flujo.py`: grafo serializable con layout y tipo por nodo; estado del flujo por turno [7/12]
+- [X] T005 Endpoints `grafo`, `flujo`, `eventos`, `checkpoints` y `export` en `api.py` [8/12]
+- [X] T006 [P] Tests de contrato en `tests/test_api_consola.py` (incluye 409 por versión vieja sin cambiar el estado) [8/12]
 
 **Checkpoint**: todo lo que la consola necesita existe en la API y en `/docs`.
 

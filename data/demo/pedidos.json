@@ -1,0 +1,14 @@
+[
+  {"titulo": "Facturar y avisar atraso", "texto": "Facturale el saldo a Martín Gómez y avisale que se atrasan los muebles de cocina", "cliente_id": null,
+   "que_muestra": "Delegación en paralelo (administrativo + proyectos), consolidación con aviso plata × tiempo y una sola aprobación de riesgo alto"},
+  {"titulo": "Entregas y deudas (informativo)", "texto": "¿Qué entregas tengo esta semana? Y además decime quién me debe plata", "cliente_id": null,
+   "que_muestra": "Dos agentes en paralelo y respuesta informativa sin aprobación"},
+  {"titulo": "Pedido ambiguo", "texto": "Fijate lo de Gómez", "cliente_id": null,
+   "que_muestra": "El router no está seguro y pregunta en vez de adivinar"},
+  {"titulo": "Lead nuevo", "texto": "Me escribió Carla Benítez por Instagram: \"quiero renovar la cocina, tengo 3 millones\" es de Santa Fe", "cliente_id": null,
+   "que_muestra": "Calificación del lead, registro y respuesta para aprobar"},
+  {"titulo": "Presupuesto", "texto": "Haceme un presupuesto para Sofía Acuña de 2 ambientes y 3 renders", "cliente_id": null,
+   "que_muestra": "Montos de la tabla de precios; la policy bloquea un total que no coincida"},
+  {"titulo": "Calendario de posts", "texto": "Armame el calendario de posts de diciembre", "cliente_id": null,
+   "que_muestra": "Agente de contenidos con pilares y obras publicables"}
+]
