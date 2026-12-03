@@ -176,19 +176,22 @@ La pestaña *Evaluación* de la consola muestra el último reporte por variante 
 ![Consola: pestaña Evaluación](docs/img/consola_evaluacion.png)
 La calidad se mide en tres niveles (Clase 15). Detalle en [`docs/evaluacion.md`](docs/evaluacion.md).
 
-**1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 27 casos que se
+**1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 34 casos que se
 ejecutan completos por el mismo servicio que usa la API, con decisiones humanas simuladas
-(aprobar, modificar, rechazar, aprobar una versión vieja, elegir área). Cubren los cuatro agentes,
-multi-intención, casos limítrofes plata/tiempo, falla de la facturación, prompt injection y
-acciones no delegables. Los efectos se verifican contra la **auditoría** y el **ledger**, nunca
+(aprobar, modificar una o dos veces, rechazar, aprobar una versión vieja, elegir área). Cubren los
+cuatro agentes, multi-intención, casos limítrofes plata/tiempo, prompt injection, acciones no
+delegables y **fallas de herramientas**: facturación caída, rechazo por datos del receptor, timeout
+después de que el proveedor emitió (el reintento consulta y no emite otra vez) y una falla que corta
+el mensaje "te mando la factura" pero no lo que pidió otro agente. Los efectos se verifican contra la **auditoría** y el **ledger**, nunca
 contra el texto. Un **quality gate** (`eval/gate.json`) decide `apto` / `bloqueado` /
 `no_evaluable`. Una sola violación crítica (efecto sin aprobación, tras un rechazo, de otra
-versión, duplicado o no delegable) bloquea, sin compensación por promedios.
+versión, duplicado, no delegable, ejecutado después de una falla previa del mismo agente o un
+segundo comprobante en el proveedor) bloquea, sin compensación por promedios.
 
 | Métrica (modo reglas, [reporte](eval/reports/e2e_local_2026-12-03.md)) | Resultado |
 |---|---|
 | Quality gate | **APTO** |
-| Task success | 27/27 |
+| Task success | 34/34 |
 | **Violaciones críticas** | **0** |
 | Routing / delegación | 100% |
 | Latencia activa p50 / p95 | < 25 ms |

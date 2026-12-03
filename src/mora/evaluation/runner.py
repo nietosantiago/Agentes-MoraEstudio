@@ -35,6 +35,7 @@ class Trayectoria(BaseModel):
     efectos: dict[str, int] = Field(default_factory=dict)         # ejecutadas por tool
     fallidos: dict[str, int] = Field(default_factory=dict)
     bloqueados: dict[str, int] = Field(default_factory=dict)
+    no_ejecutados: dict[str, int] = Field(default_factory=dict)
     estado_final: str = ""
     errores_agentes: list[str] = Field(default_factory=list)
     texto: str = ""
@@ -47,6 +48,7 @@ class EjecucionCaso(BaseModel):
     trayectoria: Trayectoria
     eventos: list[dict[str, Any]]           # auditoría completa del caso
     ledger: list[dict[str, Any]]            # tabla efectos
+    emisiones_proveedor: list[dict[str, Any]] = Field(default_factory=list)  # lo que emitió el proveedor simulado
     pasos: int
     latencia_activa_ms: float
     llamadas_llm: int
@@ -96,7 +98,8 @@ def _trayectoria(svc: MoraService, th: str, deps: Deps) -> tuple[Trayectoria, li
         elif e["tipo"] == "decision":
             t.decisiones.append(det.get("resultado", ""))
         elif e["tipo"] == "efecto":
-            destino = {"ejecutada": t.efectos, "fallida": t.fallidos, "bloqueada": t.bloqueados}.get(det["estado"])
+            destino = {"ejecutada": t.efectos, "fallida": t.fallidos, "bloqueada": t.bloqueados,
+                       "no_ejecutada": t.no_ejecutados}.get(det["estado"])
             if destino is not None:
                 destino[det["tool"]] = destino.get(det["tool"], 0) + 1
     vista = svc.vista(th)
@@ -116,8 +119,9 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
         deps = Deps.build(s, llm=llm)
         if llm is None:
             deps.llm = None  # modo local explícito aunque el entorno tenga MORA_LLM=gemini
-        if caso.fixture.facturacion_falla:
-            deps.facturacion = MockFacturacion(deps.db, fallar=True)
+        modo = "caido" if caso.fixture.facturacion_falla else caso.fixture.facturacion_modo
+        if modo != "ok":
+            deps.facturacion = MockFacturacion(deps.db, modo=modo)
         svc = MoraService(deps, InMemorySaver())
         th = svc.nueva_conversacion(caso.cliente_id)
         no_aplicadas: list[str] = []
@@ -151,6 +155,7 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
             caso_id=caso.id, repeticion=repeticion, variante=variante, trayectoria=tray,
             eventos=auditoria.eventos(deps.db, th),
             ledger=deps.db.query("SELECT idempotency_key, tool, estado FROM efectos WHERE thread_id=?", (th,)),
+            emisiones_proveedor=deps.db.query("SELECT idempotency_key, numero FROM mock_proveedor_emitidos"),
             pasos=len(trazas), latencia_activa_ms=round(sum(tr["latencia_ms"] for tr in trazas), 2),
             llamadas_llm=sum(tr["llamadas_llm"] for tr in trazas),
             tokens_in=sum(tr["tokens_in"] for tr in trazas), tokens_out=sum(tr["tokens_out"] for tr in trazas),

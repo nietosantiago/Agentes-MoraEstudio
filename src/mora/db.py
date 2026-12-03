@@ -76,5 +76,6 @@ class Database:
                 self.insert(tabla, fila, on_conflict_nothing=True)
 
     def reset(self) -> None:
-        for tabla in TABLAS_SEED + ["mensajes_salientes", "efectos", "conversaciones", "auditoria"]:
+        for tabla in TABLAS_SEED + ["mensajes_salientes", "efectos", "conversaciones", "auditoria",
+                                    "comprobantes_fiscales", "mock_proveedor_emitidos"]:
             self.execute(f"DELETE FROM {tabla}")

@@ -247,8 +247,17 @@ def build_graph(deps: Deps, checkpointer=None):
         accion = AccionPendiente.model_validate(state["accion_pendiente"])
         thread = state["thread_id"]  # obligatorio: forma parte de la idempotency_key
         ctx, resultados = deps.tool_ctx, []
+        # Las operaciones de un mismo agente son una secuencia: si una falla o se bloquea, las siguientes de
+        # ese agente no se ejecutan (p. ej. no se avisa "te mandé la factura" si la factura falló). Las de
+        # otros agentes son independientes y siguen.
+        cortados: dict[str, str] = {}
         for i, op in enumerate(accion.operaciones):
             key = f"{thread}:{accion.accion_id}:{i}"
+            agente = op.agente or accion.agente
+            if agente in cortados:
+                resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="no_ejecutada",
+                                                     detalle=f"no se ejecutó porque antes falló {cortados[agente]}"))
+                continue
             if deps.db.one("SELECT estado FROM efectos WHERE idempotency_key=?", (key,)):
                 resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="duplicada_omitida",
                                                      detalle="ya ejecutada antes (ledger)"))
@@ -257,6 +266,7 @@ def build_graph(deps: Deps, checkpointer=None):
                 spec = deps.policy.autorizar(accion, op, ctx, aprobada=True)
             except (PolicyError, ValidationError, ValueError) as exc:
                 resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="bloqueada", detalle=str(exc)))
+                cortados[agente] = op.tool
                 continue
             if not deps.db.insert("efectos", {"idempotency_key": key, "thread_id": thread, "tool": op.tool,
                                               "estado": "en_curso", "resultado": None,
@@ -274,20 +284,22 @@ def build_graph(deps: Deps, checkpointer=None):
                 deps.db.execute("UPDATE efectos SET estado='fallida', resultado=? WHERE idempotency_key=?",
                                 (json.dumps({"error": str(exc)}), key))
                 resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="fallida", detalle=str(exc)))
+                cortados[agente] = op.tool
         for r in resultados:
             key = f"{thread}:{accion.accion_id}:{r.indice}"
             auditoria.registrar(deps.db, id=f"{key}:efecto:{r.estado}", thread_id=thread, turno=state.get("turno", 0),
                                 tipo="efecto", actor="ejecutor", accion_id=accion.accion_id, version=accion.version,
                                 accion_hash=accion.hash,
                                 detalle={"tool": r.tool, "indice": r.indice, "estado": r.estado,
+                                         "agente": accion.operaciones[r.indice].agente or accion.agente,
                                          "idempotency_key": key, "detalle": r.detalle[:200],
                                          "descripcion": accion.operaciones[r.indice].descripcion,
                                          "args": _resumen_args(accion.operaciones[r.indice].args)})
         ok = [r for r in resultados if r.estado == "ejecutada"]
-        mal = [r for r in resultados if r.estado in ("fallida", "bloqueada")]
+        mal = [r for r in resultados if r.estado in ("fallida", "bloqueada", "no_ejecutada")]
         texto = f"Hecho: {len(ok)}/{len(resultados)} operación(es) de «{accion.resumen}»."
         if mal:
-            texto += " Problemas: " + "; ".join(f"{r.tool} {r.estado} ({r.detalle})" for r in mal)
+            texto += " Problemas: " + "; ".join(f"{r.tool} {r.estado.replace('_', ' ')} ({r.detalle})" for r in mal)
         return {"resultado_ejecucion": [r.model_dump() for r in resultados],
                 "estado": "ejecutado" if not mal else "ejecutado_con_errores",
                 "messages": [AIMessage(texto, name="ejecutor")],

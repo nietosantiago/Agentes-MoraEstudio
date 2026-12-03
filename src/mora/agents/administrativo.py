@@ -135,11 +135,24 @@ class AgenteAdministrativo(AgenteBase):
                 "concepto": f"{cobro['concepto']} — {cobro['presupuesto_id'] or 'servicios de interiorismo'}" if cobro
                 else "Servicios de interiorismo", "cobro_id": cobro["id"] if cobro else None,
                 "presupuesto_id": cobro["presupuesto_id"] if cobro else None}
-        op = Operacion(tool="emitir_factura", args=args, descripcion=f"Factura C a {cliente['nombre']} por {ars(args['monto'])}")
-        accion = self.proponer(e, f"Emitir factura C a {cliente['nombre']} por {ars(args['monto'])}", [op],
+        ops = [Operacion(tool="emitir_factura", args=args, descripcion=f"Factura C a {cliente['nombre']} por {ars(args['monto'])}")]
+        resumen = f"Emitir factura C a {cliente['nombre']} por {ars(args['monto'])}"
+        t = norm(e.texto)
+        if tiene(t, "mandasela", "mandale la factura", "enviasela", "enviale la factura", "pasale la factura",
+                 "mandala", "enviala"):  # emitir y enviar: el envío depende de la emisión (mismo agente)
+            canal = cliente.get("canal_preferido") or "email"
+            dest = cliente["email"] if canal == "email" else cliente["telefono"]
+            cuerpo = (f"Hola {cliente['nombre'].split()[0]}! Te envío la factura C por {args['concepto'].lower()}, "
+                      f"por {ars(args['monto'])}. Cualquier consulta me avisás. ¡Gracias!\n\n{FIRMA}")
+            ops.append(Operacion(tool="enviar_mensaje", descripcion=f"Enviar la factura a {cliente['nombre']}",
+                                 args={"destinatario": dest, "canal": canal, "asunto": "Factura", "cuerpo": cuerpo,
+                                       "motivo": "envio_factura", "cliente_id": cliente["id"]}))
+            resumen += " y enviársela"
+        accion = self.proponer(e, resumen, ops,
                                "Factura vinculada al cobro pendiente." if cobro else "Factura por monto indicado.")
         return self.resultado(f"Te preparé la factura C para {cliente['nombre']}: {args['concepto']}, "
-                              f"{ars(args['monto'])}. Es irreversible: revisala bien antes de aprobar.", accion)
+                              f"{ars(args['monto'])}" + (" y el mensaje para enviársela" if len(ops) > 1 else "")
+                              + ". Es irreversible: revisala bien antes de aprobar.", accion)
 
     def _registrar_cobro(self, e, cliente):
         if not cliente:

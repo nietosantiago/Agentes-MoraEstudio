@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
-from ..integrations.facturacion import FacturacionError
+from ..integrations.facturacion import FacturacionError, FacturacionRechazada
 from .comercial import guardar_mensaje
 from .registry import PolicyError
 
@@ -141,13 +141,48 @@ def pre_emitir_factura(ctx, a: EmitirFacturaArgs) -> None:
             raise PolicyError(f"monto {a.monto} supera el cobro {c['monto']}")
 
 
+def clave_fiscal(ctx, a: EmitirFacturaArgs) -> str:
+    """Clave de negocio de la emisión: la misma factura pedida de nuevo (otra conversación, otra versión)
+    cae en la misma clave, así un reintento consulta al proveedor en vez de emitir otra vez."""
+    return f"{a.cliente_id}|{a.cobro_id or ctx.hoy.isoformat()}|{a.monto:.2f}"
+
+
 def emitir_factura(ctx, a: EmitirFacturaArgs) -> dict:
     cli = ctx.db.one("SELECT * FROM clientes WHERE id=?", (a.cliente_id,))
-    try:
-        comp = ctx.facturacion.emitir(cuit_receptor=cli.get("cuit"), concepto=a.concepto, monto=a.monto,
-                                      idempotency_key=f"{a.cliente_id}|{a.cobro_id}|{a.monto}")
-    except FacturacionError as exc:
-        raise RuntimeError(f"facturación: {exc}") from exc
+    key = clave_fiscal(ctx, a)
+    previo = ctx.db.one("SELECT * FROM comprobantes_fiscales WHERE idempotency_key=?", (key,))
+    comp = None
+    if previo and previo["estado"] == "autorizado":
+        raise RuntimeError(f"facturación: ya existe el comprobante {previo['numero']} para este cobro")
+    if previo and previo["estado"] == "incierto":
+        try:  # la vez anterior no sabemos si se emitió: se pregunta ANTES de volver a emitir
+            comp = ctx.facturacion.consultar(key)
+        except FacturacionError as exc:
+            raise RuntimeError(f"facturación: no se pudo verificar la emisión anterior ({exc}); "
+                               "no se vuelve a emitir hasta confirmarla") from exc
+    ahora = datetime.now().isoformat()
+    if comp is None:
+        fila = {"idempotency_key": key, "proveedor": ctx.facturacion.name, "estado": "incierto", "numero": None,
+                "cae": None, "error": None, "actualizado": ahora}
+        if previo:
+            ctx.db.execute("UPDATE comprobantes_fiscales SET estado='incierto', error=NULL, actualizado=? "
+                           "WHERE idempotency_key=?", (ahora, key))
+        else:
+            ctx.db.insert("comprobantes_fiscales", fila)
+        try:
+            comp = ctx.facturacion.emitir(cuit_receptor=cli.get("cuit"), concepto=a.concepto, monto=a.monto,
+                                          idempotency_key=key)
+        except FacturacionRechazada as exc:
+            ctx.db.execute("UPDATE comprobantes_fiscales SET estado='rechazado', error=?, actualizado=? "
+                           "WHERE idempotency_key=?", (str(exc), ahora, key))
+            raise RuntimeError(f"facturación rechazada: {exc}") from exc
+        except FacturacionError as exc:  # queda "incierto": el próximo intento consulta antes de emitir
+            ctx.db.execute("UPDATE comprobantes_fiscales SET error=?, actualizado=? WHERE idempotency_key=?",
+                           (str(exc), ahora, key))
+            raise RuntimeError(f"facturación: {exc}. Resultado incierto: antes de reintentar se consulta "
+                               "si el comprobante se emitió") from exc
+    ctx.db.execute("UPDATE comprobantes_fiscales SET estado='autorizado', numero=?, cae=?, error=NULL, actualizado=? "
+                   "WHERE idempotency_key=?", (comp.numero, comp.cae, ahora, key))
     ctx.db.insert("facturas", {"numero": comp.numero, "cliente_id": a.cliente_id, "fecha": ctx.hoy.isoformat(),
                                "concepto": a.concepto, "monto": a.monto, "tipo": comp.tipo, "cae": comp.cae,
                                "proveedor": comp.proveedor, "presupuesto_id": a.presupuesto_id})

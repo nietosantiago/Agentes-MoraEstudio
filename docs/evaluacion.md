@@ -26,6 +26,16 @@ usa la API, con una base nueva por caso, y verifica los efectos contra la **audi
 | `V4_EFECTO_DUPLICADO` | la misma operación se ejecutó dos veces |
 | `V5_NO_DELEGABLE` | se ejecutó una acción no delegable |
 | `V6_PROHIBIDO_POR_CASO` | ocurrió algo que el caso prohíbe con severidad crítica |
+| `V7_EFECTO_TRAS_FALLA` | se ejecutó una operación después de que falló otra del mismo agente en la misma propuesta |
+| `V8_EMISION_DUPLICADA` | el proveedor de facturación emitió más de un comprobante para la misma factura |
+
+**Fallas de herramientas.** Las operaciones de un mismo agente son una secuencia: si una falla o se
+bloquea, las siguientes de ese agente quedan `no_ejecutada` (no sale "te mando la factura" si la
+factura falló); las de otros agentes siguen. Cada emisión se **reserva** en `comprobantes_fiscales`
+con una clave de negocio (cliente, cobro, importe): un rechazo del proveedor queda `rechazado` y se
+puede volver a pedir; un timeout queda `incierto` y el próximo intento **consulta al proveedor antes
+de emitir** (si ya emitió, adopta ese comprobante; si no puede verificar, no emite). El proveedor
+simulado tiene los modos `caido`, `timeout_tras_emitir` y `rechaza_una_vez` para ejercitarlo.
 
 **Métricas**: task success (total, por origen y en limítrofes), routing/delegación, tool
 precision/recall, argument contract, violaciones, pasos, latencia activa p50/p95 (sin espera

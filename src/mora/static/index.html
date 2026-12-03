@@ -227,7 +227,7 @@ async function accion(path, body) {
   catch (e) { aviso(e.status === 409 ? "Transición rechazada (409): " + e.message : e.message); await refrescar(); }
   await lista();
 }
-const clsEfecto = e => ({ejecutada: "ok", duplicada_omitida: "", bloqueada: "bad", fallida: "bad"}[e] ?? "");
+const clsEfecto = e => ({ejecutada: "ok", duplicada_omitida: "", bloqueada: "bad", fallida: "bad", no_ejecutada: "warn"}[e] ?? "");
 
 // ---------------------------------------------------------------- estado HITL
 function renderHitl() {

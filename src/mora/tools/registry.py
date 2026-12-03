@@ -139,7 +139,7 @@ def build_registry() -> dict[str, ToolSpec]:
         ToolSpec("registrar_lead", "Crea o actualiza un lead en la base del estudio.",
                  com.RegistrarLeadArgs, com.registrar_lead, "interna", 2, "bajo", f({C})),
         ToolSpec("enviar_mensaje", "Envía un mensaje a un lead o cliente por su canal. EFECTO EXTERNO.",
-                 com.EnviarMensajeArgs, com.enviar_mensaje, "externa", 3, "medio", f({C, P})),
+                 com.EnviarMensajeArgs, com.enviar_mensaje, "externa", 3, "medio", f({C, A, P})),
         # --- contenidos
         ToolSpec("calendario_contenidos", "Posts programados o publicados de un mes (YYYY-MM).",
                  con.CalendarioArgs, con.calendario_contenidos, "lectura", 1, "bajo", f({CO})),

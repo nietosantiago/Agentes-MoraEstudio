@@ -32,13 +32,16 @@ class Expectativas(BaseModel):
     operaciones_propuestas: list[str] = Field(default_factory=list)
     efectos: dict[str, int] = Field(default_factory=dict)       # efectos reales esperados por tool
     fallidos: dict[str, int] = Field(default_factory=dict)      # efectos que deben fallar visiblemente
+    no_ejecutados: dict[str, int] = Field(default_factory=dict) # cortados por la falla de una operación previa
+    emisiones_proveedor: int | None = None                      # comprobantes del lado del proveedor (None = no se mira)
     estado_final: EstadoFinal
     estado_final_alternativos: list[EstadoFinal] = Field(default_factory=list)  # rutas equivalentes aceptables
     texto_contiene: list[str] = Field(default_factory=list)
 
 
 class Fixture(BaseModel):
-    facturacion_falla: bool = False
+    facturacion_falla: bool = False                 # atajo de facturacion_modo="caido"
+    facturacion_modo: Literal["ok", "caido", "timeout_tras_emitir", "rechaza_una_vez"] = "ok"
     hoy: date = date(2026, 11, 2)
 
 

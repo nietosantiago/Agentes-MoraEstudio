@@ -84,5 +84,5 @@ class DecisionHumana(BaseModel):
 class ResultadoOperacion(BaseModel):
     indice: int
     tool: str
-    estado: Literal["ejecutada", "duplicada_omitida", "bloqueada", "fallida"]
+    estado: Literal["ejecutada", "duplicada_omitida", "bloqueada", "fallida", "no_ejecutada"]
     detalle: str = ""
