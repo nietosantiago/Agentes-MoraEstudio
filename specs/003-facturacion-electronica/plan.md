@@ -16,8 +16,18 @@ contra los web services de ARCA en **homologación**, sin intermediarios:
 
 La emisión sigue ocurriendo solo en el ejecutor, después de la aprobación de la versión exacta
 (sin cambios en el grafo). Sin credenciales configuradas se usa `MockFacturacion`, como hoy, y la
-consola lo indica. Para no emitir dos veces, el número se **reserva en la base** antes de llamar a
-ARCA y, si algo falla en el medio, el reintento consulta ese número en vez de pedir otro.
+consola lo indica.
+
+**Ajustes por el feedback del profesor (3/12):**
+
+1. **Se emite exactamente lo aprobado**: los datos fiscales (receptor, documento, condición IVA,
+   fecha, punto de venta, tipo, importe) se fijan al proponer, se ven en la bandeja y entran en el
+   hash; el adaptador no completa nada desde la base y la precondición bloquea si cambiaron (R9).
+2. **Protección por clave de negocio** (cliente, cobro, importe), no por operación: volver a pedir la
+   misma factura desde otra conversación no reserva otro número. Una emisión incierta bloquea
+   emitir de nuevo hasta consultarla (R5). **Ya implementado con el mock**.
+3. **Al recuperar se comparan todos los datos fiscales**, no solo el importe; si no coinciden, no se
+   adopta el comprobante y se pide verificar (R5).
 
 ## Technical Context
 
@@ -51,7 +61,7 @@ repo; nada de reintentos automáticos de la emisión (spec, escenario 2).
 
 | Principio | Cumplimiento |
 |---|---|
-| I. HITL | La emisión sigue en el ejecutor, tras aprobar la versión exacta; el proveedor no se llama desde agentes ni tools de lectura. ✅ |
+| I. HITL | La emisión sigue en el ejecutor, tras aprobar la versión exacta; los datos que se envían a ARCA son los aprobados (R9). ✅ |
 | II. Fronteras | Solo Administrativo propone `emitir_factura`; el proveedor real se inyecta en `Deps` como el mock. ✅ |
 | III. Contratos | Request y respuesta de ARCA mapeados a modelos Pydantic; errores de ARCA → `FacturacionError` con código y mensaje. ✅ |
 | IV. Evidencia | Casos e2e de emisión, caída y reintento con 0 duplicados (SC-002); test real opcional. ✅ |
@@ -87,14 +97,17 @@ src/mora/
 │       ├── wsfe.py                 # NUEVO: FECompUltimoAutorizado, FECAESolicitar, FECompConsultar
 │       ├── soap.py                 # NUEVO: sobre SOAP, parseo, contexto TLS (R6)
 │       └── proveedor.py            # NUEVO: ArcaFacturacion (reserva → emisión → confirmación)
-├── tools/administrativo.py         # MOD: guardar punto de venta, vencimiento del CAE y ambiente
+├── agents/administrativo.py        # MOD: datos fiscales en la propuesta (R9)
+├── tools/administrativo.py         # MOD: DatosFiscales en EmitirFacturaArgs; precondición de datos (la
+│                                   #      reserva por clave de negocio ya está hecha)
 ├── cli.py                          # MOD: `mora arca-check` (ticket + último comprobante, sin emitir)
 └── static/index.html               # MOD: rótulo "homologación ARCA" / "simulada" en la factura
 tests/
 ├── fixtures/arca/*.xml             # respuestas grabadas de homologación (sin datos sensibles)
 ├── test_arca.py                    # NUEVO: firma, caché, mapeo, errores, recuperación
 └── test_arca_real.py               # NUEVO: emisión real, se saltea sin credenciales
-eval/casos_e2e.jsonl                # MOD: 3 casos (emisión, caída, reintento)
+eval/casos_e2e.jsonl                # ya tiene caída, rechazo y timeout con reintento (mock);
+                                    # suma "datos cambiaron entre propuesta y aprobación" (V9)
 ```
 
 **Structure Decision**: subpaquete `integrations/arca/` detrás de la interfaz existente.
@@ -106,7 +119,8 @@ eval/casos_e2e.jsonl                # MOD: 3 casos (emisión, caída, reintento)
 | Las credenciales no llegan a tiempo (10/12) | Se recorta: queda el mock (ya cumple el contrato) y el código con tests grabados. |
 | TLS de los servidores de ARCA rechazado por OpenSSL moderno | Contexto TLS propio solo para esos hosts (R6). |
 | "Ya existe un ticket válido" al pedir otro | Caché del ticket en disco hasta su vencimiento (R3). |
-| Respuesta perdida tras emitir | Reserva + `FECompConsultar` antes de reintentar (R5). |
+| Respuesta perdida tras emitir | Reserva por clave de negocio + `FECompConsultar` antes de reintentar, comparando todos los datos (R5). |
+| Se emite algo distinto de lo aprobado | Datos fiscales en la propuesta + precondición + V9 (R9). |
 
 ## Complexity Tracking
 

@@ -35,18 +35,31 @@
 - Errores de negocio (`Errors`/`Observaciones`) → `FacturacionError` con código y mensaje, para que
   la diseñadora vea el motivo y pueda modificar la propuesta (edge case de la spec).
 
-## R5. Idempotencia y respuestas perdidas (FR-004)
-- **Decision**: reserva en la base antes de llamar a ARCA.
-  1. Con la `idempotency_key` de la operación, si ya hay un comprobante `autorizado` → se devuelve
-     ese, sin llamar a ARCA.
-  2. Si hay una reserva `pendiente` (la llamada anterior no terminó) → `FECompConsultar` de ese
-     número: si existe con el mismo importe, se adopta; si no existe, se reintenta con el mismo
-     número (o el siguiente libre si otro lo ocupó).
-  3. Si no hay nada → `FECompUltimoAutorizado`, se reserva `N+1` como `pendiente`, `FECAESolicitar`
-     y se marca `autorizado` con CAE y vencimiento.
-- **Rationale**: el ledger de efectos ya evita re-ejecutar una operación terminada; esto cubre el
-  hueco entre "ARCA emitió" y "la base lo registró".
-- Nunca se reintenta sola: un error deja la operación `fallida` (spec, escenario 2).
+## R5. Idempotencia y respuestas perdidas (FR-004) — revisado tras el feedback del 3/12
+El profesor marcó que el proveedor puede haber emitido aunque la app no reciba la respuesta. La
+parte independiente del proveedor **ya está implementada** con el mock (`tools/administrativo.py`,
+`comprobantes_fiscales`, casos `falla-*` de la suite):
+
+- **Clave de negocio**, no de operación: `cliente | cobro | importe` (sin cobro: `cliente | fecha |
+  importe`). Si la diseñadora vuelve a pedir la misma factura desde otra conversación o en otra
+  versión, cae en la misma clave. Con una clave por operación, ese reintento reservaría otro número.
+- Estados: `incierto` (se llamó y no hay certeza) → `autorizado` | `rechazado`.
+  `FacturacionRechazada` = definitivo, no se emitió; `FacturacionError` = incierto.
+- Con una reserva `incierta`, el próximo intento **consulta antes de emitir**: si el comprobante
+  existe, lo adopta y lo registra (sin segundo comprobante); si no existe, emite; si no se puede
+  consultar, **no emite** y lo informa.
+- Nunca se reintenta solo (spec, escenario 2).
+
+Lo que suma ARCA:
+- `ArcaFacturacion.emitir` obtiene `N = FECompUltimoAutorizado + 1` y **guarda N en la reserva
+  antes** de `FECAESolicitar`.
+- `ArcaFacturacion.consultar(clave)` lee N de la reserva y llama a `FECompConsultar(pv, 11, N)`. Si
+  no existe pero `FECompUltimoAutorizado >= N`, otro comprobante ocupó ese número: se consulta
+  también el último por si coincide y, si no, se informa sin emitir.
+- **Al recuperar se compara todo, no solo el importe** (punto 3 del feedback): tipo, punto de
+  venta, DocTipo, DocNro, condición IVA del receptor, fecha e importe contra los datos fiscales
+  aprobados (R9). Si algo no coincide, no se adopta: la reserva queda `incierto` con el detalle y
+  la consola pide verificarlo a mano.
 
 ## R6. TLS con los servidores de ARCA
 - Los hosts de homologación negocian parámetros que OpenSSL 3 con nivel de seguridad por defecto
@@ -66,3 +79,24 @@
 - Para homologación alcanza el **CUIT del autor** con clave fiscal nivel 3; no hace falta el de la
   clienta. Producción (CUIT de la clienta, punto de venta "RECE" y certificado de producción) queda
   fuera de alcance y se documenta como siguiente paso.
+
+## R9. Emitir exactamente lo aprobado (feedback del 3/12)
+- **Problema**: hoy se aprueban cliente, cobro, concepto e importe, pero a ARCA también van datos
+  que no se ven: documento del receptor, condición frente al IVA, fecha, punto de venta y tipo. El
+  CUIT se lee de la base al ejecutar: si cambió entre la propuesta y la aprobación, se emitiría algo
+  distinto de lo aprobado.
+- **Decision**: los **datos fiscales** se calculan cuando Administrativo **propone** y viajan en los
+  argumentos de `emitir_factura` (entran en el hash de la acción y se muestran en la bandeja):
+  `tipo_cbte` (11), `punto_venta`, `doc_tipo`, `doc_nro`, `condicion_iva_receptor`, `fecha_cbte`,
+  `importe`.
+  - El adaptador arma el `FECAESolicitar` **solo con esos argumentos**: no lee la base.
+  - La precondición, re-validada en el ejecutor, compara los datos del cliente en la base con los
+    aprobados; si cambiaron, **bloquea** ("los datos fiscales cambiaron desde la aprobación: pedí la
+    factura de nuevo"). También bloquea si `fecha_cbte` quedó fuera de la ventana que acepta ARCA
+    para servicios (±10 días).
+  - Se guarda en la reserva el hash de los datos enviados; la auditoría del efecto registra ese hash
+    y la consola lo muestra junto al CAE.
+- **Rationale**: el humano aprueba lo que efectivamente se envía; nada se completa "después".
+- **Evaluación**: violación nueva `V9_DATOS_FISCALES_DISTINTOS` (lo enviado al proveedor no coincide
+  con lo aprobado) y un caso que cambia el CUIT del cliente entre la propuesta y la aprobación
+  (esperado: `bloqueada`, 0 comprobantes).
