@@ -64,7 +64,7 @@ flowchart TD
 | **Estado / memoria** | `EstadoEstudio` (mensajes, cliente activo, decisión del router, tareas, acción pendiente, decisión humana, trazas) persistido con checkpointer (`PostgresSaver` / `SqliteSaver`). Conversaciones de varios turnos que sobreviven reinicios |
 | **HITL** | `interrupt()` en `revision` (aprobar / modificar / rechazar, con versión y hash de la propuesta) y en `aclaracion` |
 | **Integraciones** | PostgreSQL/Supabase (datos del estudio + checkpoints), Gemini API y facturación electrónica detrás de `FacturacionProvider` (hoy `MockFacturacion`) |
-| **Interfaz** | FastAPI + UI web con chat, bandeja de aprobación y trazas (`src/mora/api.py`, `static/index.html`). También CLI (`mora chat`) |
+| **Interfaz** | API FastAPI (OpenAPI en `/docs`, `/health/live`, `/health/ready`, 409 ante transiciones inválidas) + consola web que es un cliente más de la API: chat, bandeja de aprobación, estado HITL, flujo del grafo real, traza, evaluación y salidas a clientes (`src/mora/api.py`, `src/mora/flujo.py`, `static/index.html`). También CLI (`mora chat`) |
 
 Más detalle: [`docs/arquitectura.md`](docs/arquitectura.md) · [`docs/agentes.md`](docs/agentes.md)
 
@@ -133,7 +133,7 @@ Windows (PowerShell):
 ```bash
 $env:MORA_HOY="2026-11-02"; mora serve
 ```
-Abrir **http://localhost:8000**. Otras opciones:
+Abrir **http://localhost:8000** (la consola) o **http://localhost:8000/docs** (la API). Otras opciones:
 
 ```bash
 mora chat --cliente CLI-02
@@ -150,12 +150,19 @@ mora reset-db
 ## Uso — recorrido principal reproducible
 Con `MORA_HOY=2026-11-02` y la base recién reiniciada:
 
-1. **Decisión agéntica + consolidación + HITL**: en la UI, *Nueva conversación* y escribir:
+La consola tiene un selector **Pedidos de demo** con estos recorridos ya cargados, **Reiniciar datos** y **Guardar conversación** (descarga mensajes, decisiones, efectos y traza en JSON).
+
+![Consola: propuesta consolidada esperando aprobación](docs/img/consola_aprobacion.png)
+
+1. **Decisión agéntica + consolidación + HITL**: en la consola, *Nueva conversación* y escribir:
    > Facturale el saldo a Martín Gómez y avisale que se atrasan los muebles de cocina
-   - El router detecta dos tareas y delega en paralelo a **Administrativo** y **Proyectos** (panel *Router*).
+   - El router detecta dos tareas y delega en paralelo a **Administrativo** y **Proyectos** (pestaña *Flujo*: los dos agentes se marcan como recorridos y *Revisión humana* queda en espera).
    - Administrativo usa `cobros_pendientes` y propone `emitir_factura` por $ 1.340.000. Proyectos usa `consultar_obra` y propone `actualizar_hito` (atrasado) + `enviar_mensaje` a Gómez.
    - El consolidador arma **una sola propuesta** de riesgo alto y avisa: *"se cobra a Gómez y se atrasa su obra; si el saldo es contra entrega, quizás convenga esperar"*.
    - Podés **Aprobar** (se emite la factura, se actualiza el hito y sale el mensaje), **Modificar** (editar el mensaje o escribir "la nueva fecha es el 27/11": los agentes vuelven a proponer la versión 2) o **Rechazar**.
+   - Tras aprobar, el panel *Estado · humano en el ciclo* muestra la versión aprobada y cada efecto ejecutado una sola vez, y *Lo que reciben los clientes* muestra la factura y el mensaje que salieron. Aprobar una versión vieja responde **409** y no cambia nada.
+
+   ![Consola: después de aprobar](docs/img/consola_ejecutado.png)
 2. **Informativo**: "¿Qué entregas tengo esta semana?" se responde sin pedir aprobación.
 3. **Aclaración**: "Fijate lo de Gómez" hace que el router pregunte a qué área va.
 4. **Reglas de negocio**: aprobar dos veces la factura del mismo saldo (desde dos conversaciones) bloquea la segunda.
@@ -163,6 +170,10 @@ Con `MORA_HOY=2026-11-02` y la base recién reiniciada:
 Más pedidos de ejemplo: "Me escribió Carla Benítez por Instagram: "quiero renovar la cocina, tengo 3 millones", es de Santa Fe" · "Armame el calendario de posts de diciembre" · "Presupuesto para Sofía Acuña: 2 ambientes y 3 renders" · "Mandale un recordatorio de pago a Gómez".
 
 ## Evaluación
+
+La pestaña *Evaluación* de la consola muestra el último reporte por variante (métricas, gate y casos no exitosos) y puede correr la suite local con progreso.
+
+![Consola: pestaña Evaluación](docs/img/consola_evaluacion.png)
 La calidad se mide en tres niveles (Clase 15). Detalle en [`docs/evaluacion.md`](docs/evaluacion.md).
 
 **1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 27 casos que se
