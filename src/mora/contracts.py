@@ -75,6 +75,7 @@ class ResultadoAgente(BaseModel):
 class DecisionHumana(BaseModel):
     decision: Literal["aprobado", "modificado", "rechazado"]
     accion_hash: str                      # aprueba ESTA versión, no otra
+    actor: str = "disenadora"             # quién decide (queda en la auditoría)
     comentario: str = ""
     correccion: str = ""                  # texto libre que vuelve al agente (modificado)
     cambios: dict[str, dict[str, Any]] = Field(default_factory=dict)  # args por índice de operación ("0", "1"...)

@@ -52,3 +52,11 @@ CREATE TABLE IF NOT EXISTS efectos (           -- ledger de idempotencia del eje
 
 CREATE TABLE IF NOT EXISTS conversaciones (
   thread_id TEXT PRIMARY KEY, cliente_id TEXT, titulo TEXT, creada TEXT, actualizada TEXT, estado TEXT);
+
+CREATE TABLE IF NOT EXISTS auditoria (       -- evidencia de decisiones y efectos (Clase 15: auditoría ≠ tracing)
+  id TEXT PRIMARY KEY,                       -- determinista: un replay no duplica eventos
+  thread_id TEXT, turno INTEGER,
+  tipo TEXT,                                 -- propuesta | decision | aclaracion | efecto
+  actor TEXT,                                -- agente(s), disenadora, ejecutor
+  accion_id TEXT, version INTEGER, accion_hash TEXT,
+  detalle TEXT, creado TEXT);

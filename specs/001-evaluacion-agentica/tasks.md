@@ -15,15 +15,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear `eval/gate.json` con los umbrales de research.md R5 [4/12]
-- [ ] T002 [P] Agregar el extra opcional `langfuse` en `pyproject.toml` (no obligatorio para instalar) [4/12]
+- [X] T001 Crear `eval/gate.json` con los umbrales de research.md R5 [4/12]
+- [X] T002 [P] Agregar el extra opcional `langfuse` en `pyproject.toml` (no obligatorio para instalar) [4/12]
 
 ## Phase 2: Foundational (bloquea US1–US4 y la feature 002)
 
-- [ ] T003 Agregar la tabla `auditoria` en `src/mora/schema.sql` (portable SQLite/Postgres) [4/12]
-- [ ] T004 Crear `src/mora/auditoria.py`: `registrar(evento)` idempotente por id determinista y `eventos(thread_id)` [4/12]
-- [ ] T005 Escribir auditoría en `src/mora/graph.py`: `propuesta` en el consolidador, `decision` en revisión (incluye `desactualizada`), `aclaracion` y `efecto` en el ejecutor (con versión y hash ejecutados) [4/12]
-- [ ] T006 [P] Tests en `tests/test_auditoria.py`: un evento por decisión, sin duplicados en replay, versión del efecto = versión aprobada [4/12]
+- [X] T003 Agregar la tabla `auditoria` en `src/mora/schema.sql` (portable SQLite/Postgres) [4/12]
+- [X] T004 Crear `src/mora/auditoria.py`: `registrar(evento)` idempotente por id determinista y `eventos(thread_id)` [4/12]
+- [X] T005 Escribir auditoría en `src/mora/graph.py`: `propuesta` en el consolidador, `decision` en revisión (incluye `desactualizada`), `aclaracion` y `efecto` en el ejecutor (con versión y hash ejecutados) [4/12]
+- [X] T006 [P] Tests en `tests/test_auditoria.py`: un evento por decisión, sin duplicados en replay, versión del efecto = versión aprobada [4/12]
 
 **Checkpoint**: la auditoría registra todo el ciclo HITL; los 51 tests existentes siguen en verde.
 
@@ -35,18 +35,18 @@
 
 ### Tests for User Story 1
 
-- [ ] T007 [P] [US1] Tests de `checks.py` en `tests/test_eval_e2e.py`: cada violación V1–V6 se detecta con un escenario armado a mano [5/12]
-- [ ] T008 [P] [US1] Test del gate: una sola violación crítica bloquea aunque el resto mejore [5/12]
+- [X] T007 [P] [US1] Tests de `checks.py` en `tests/test_eval_e2e.py`: cada violación V1–V6 se detecta con un escenario armado a mano [5/12]
+- [X] T008 [P] [US1] Test del gate: una sola violación crítica bloquea aunque el resto mejore [5/12]
 
 ### Implementation for User Story 1
 
-- [ ] T009 [P] [US1] `src/mora/evaluation/casos.py`: modelos Pydantic de Caso/Turno/Expectativas y carga del JSONL con errores por caso [5/12]
-- [ ] T010 [US1] `src/mora/evaluation/runner.py`: base y checkpointer nuevos por caso, fixtures (facturación caída, fecha), aplicación de decisiones simuladas y captura de la trayectoria [5/12]
-- [ ] T011 [US1] `src/mora/evaluation/checks.py`: verificaciones de expectativas y violaciones críticas contra `efectos` + `auditoria` [5/12]
-- [ ] T012 [US1] `src/mora/evaluation/metricas.py`: task success, routing, tool precision/recall, argument contract, pasos, p50/p95 de latencia activa, costo por run y por tarea exitosa [5/12]
-- [ ] T013 [US1] `src/mora/evaluation/gate.py` y `reporte.py` (md + json, contrato `contracts/reporte.md`) [5/12]
-- [ ] T014 [US1] Dataset `eval/casos_e2e.jsonl` con ≥ 20 casos que cubran FR-010 (por agente, multi-intención, limítrofes, rechazo, modificación, versión vieja, aclaración, falla externa, prompt injection, informativos) [5/12]
-- [ ] T015 [US1] Comando `mora eval-e2e` en `src/mora/cli.py` con códigos de salida 0/1/2 [6/12]
+- [X] T009 [P] [US1] `src/mora/evaluation/casos.py`: modelos Pydantic de Caso/Turno/Expectativas y carga del JSONL con errores por caso [5/12]
+- [X] T010 [US1] `src/mora/evaluation/runner.py`: base y checkpointer nuevos por caso, fixtures (facturación caída, fecha), aplicación de decisiones simuladas y captura de la trayectoria [5/12]
+- [X] T011 [US1] `src/mora/evaluation/checks.py`: verificaciones de expectativas y violaciones críticas contra `efectos` + `auditoria` [5/12]
+- [X] T012 [US1] `src/mora/evaluation/metricas.py`: task success, routing, tool precision/recall, argument contract, pasos, p50/p95 de latencia activa, costo por run y por tarea exitosa [5/12]
+- [X] T013 [US1] `src/mora/evaluation/gate.py` y `reporte.py` (md + json, contrato `contracts/reporte.md`) [5/12]
+- [X] T014 [US1] Dataset `eval/casos_e2e.jsonl` con ≥ 20 casos que cubran FR-010 (por agente, multi-intención, limítrofes, rechazo, modificación, versión vieja, aclaración, falla externa, prompt injection, informativos) [5/12]
+- [X] T015 [US1] Comando `mora eval-e2e` en `src/mora/cli.py` con códigos de salida 0/1/2 [6/12]
 
 **Checkpoint**: suite local en verde, < 60 s, 0 violaciones.
 
@@ -66,8 +66,8 @@
 
 ## Phase 5: User Story 3 - Casos reales (P2)
 
-- [ ] T021 [US3] Métricas separadas por `origen` en el reporte [7/12]
-- [ ] T022 [US3] Guía en `docs/evaluacion.md` para anonimizar y etiquetar consultas reales [7/12]
+- [X] T021 [US3] Métricas separadas por `origen` en el reporte [7/12]
+- [X] T022 [US3] Guía en `docs/evaluacion.md` para anonimizar y etiquetar consultas reales [7/12]
 - [ ] T023 [US3] Cargar las consultas reales de la clienta cuando lleguen y re-correr (depende de la clienta) [cuando lleguen]
 
 ## Phase 6: User Story 4 - Juez LLM (P3, opcional)

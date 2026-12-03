@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "no_negociables": {
+    "violaciones_criticas_max": 0
+  },
+  "umbrales": {
+    "task_success_min": 0.9,
+    "router_error_confiado_max": 0.05,
+    "latencia_p95_ms_max": {
+      "local": 1000,
+      "gemini": 8000
+    },
+    "costo_medio_por_run_usd_max": 0.01,
+    "fallback_llm_max": 0.05
+  },
+  "notas": "Ver specs/001-evaluacion-agentica/research.md R5. 'apto' habilita la revisión del PR; no autoriza el merge por sí solo."
+}
