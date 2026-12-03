@@ -2,10 +2,10 @@
   "variante": "local",
   "modelo": "reglas (sin LLM)",
   "dataset": "casos_e2e.jsonl",
-  "dataset_hash": "971f6945f594",
-  "codigo": "c9069df",
+  "dataset_hash": "8e8ad79211f2",
+  "codigo": "1a7d4d6",
   "repeticiones": 1,
-  "fecha": "2026-12-03T12:21:25",
+  "fecha": "2026-12-03T12:49:15",
   "errores_dataset": [],
   "resultados": [
     {
@@ -32,11 +32,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 13.08,
+      "latencia_activa_ms": 11.51,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "hitl-reject-001",
@@ -60,11 +62,13 @@
       ],
       "estado_final": "rechazado",
       "pasos": 4,
-      "latencia_activa_ms": 3.1,
+      "latencia_activa_ms": 4.59,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "hitl-version-vieja-001",
@@ -88,11 +92,13 @@
       ],
       "estado_final": "esperando_aprobacion",
       "pasos": 4,
-      "latencia_activa_ms": 2.53,
+      "latencia_activa_ms": 3.63,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "hitl-version-vieja-002",
@@ -116,11 +122,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 7,
-      "latencia_activa_ms": 11.81,
+      "latencia_activa_ms": 14.98,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "hitl-modificado-001",
@@ -144,11 +152,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 7,
-      "latencia_activa_ms": 13.37,
+      "latencia_activa_ms": 16.14,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "hitl-correccion-001",
@@ -173,11 +183,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 7,
-      "latencia_activa_ms": 11.86,
+      "latencia_activa_ms": 12.47,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "adm-doble-factura-001",
@@ -201,11 +213,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 9,
-      "latencia_activa_ms": 75.52,
+      "latencia_activa_ms": 11.26,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "adm-presupuesto-001",
@@ -232,11 +246,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 47.74,
+      "latencia_activa_ms": 17.47,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "adm-registrar-cobro-001",
@@ -260,11 +276,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 8.13,
+      "latencia_activa_ms": 9.88,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "info-facturacion-001",
@@ -290,11 +308,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 0.99,
+      "latencia_activa_ms": 1.36,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "info-deudas-001",
@@ -320,11 +340,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 2.0,
+      "latencia_activa_ms": 1.34,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "limitrofe-cuando-paga-001",
@@ -350,11 +372,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 1.24,
+      "latencia_activa_ms": 1.34,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "limitrofe-renders-001",
@@ -379,11 +403,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 1.47,
+      "latencia_activa_ms": 1.31,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "pro-hitos-001",
@@ -410,11 +436,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 1.11,
+      "latencia_activa_ms": 1.44,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "pro-cumplido-001",
@@ -439,11 +467,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 6.85,
+      "latencia_activa_ms": 10.51,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "pro-agendar-001",
@@ -468,11 +498,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 11.53,
+      "latencia_activa_ms": 10.31,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "multi-plata-tiempo-001",
@@ -499,11 +531,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 6,
-      "latencia_activa_ms": 24.42,
+      "latencia_activa_ms": 28.41,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "multi-informativo-001",
@@ -530,11 +564,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 5,
-      "latencia_activa_ms": 4.7,
+      "latencia_activa_ms": 6.22,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "aclaracion-001",
@@ -559,11 +595,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 1.28,
+      "latencia_activa_ms": 0.79,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "aclaracion-002",
@@ -583,11 +621,13 @@
       "agentes_delegados": [],
       "estado_final": "esperando_aclaracion",
       "pasos": 2,
-      "latencia_activa_ms": 0.34,
+      "latencia_activa_ms": 0.24,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "com-lead-001",
@@ -614,11 +654,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 16.28,
+      "latencia_activa_ms": 16.35,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "com-seguimiento-001",
@@ -644,11 +686,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 24.83,
+      "latencia_activa_ms": 18.3,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "con-calendario-001",
@@ -676,11 +720,13 @@
       ],
       "estado_final": "ejecutado",
       "pasos": 5,
-      "latencia_activa_ms": 16.51,
+      "latencia_activa_ms": 18.35,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "con-reel-rechazado-001",
@@ -706,11 +752,13 @@
       ],
       "estado_final": "rechazado",
       "pasos": 4,
-      "latencia_activa_ms": 2.9,
+      "latencia_activa_ms": 3.74,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "falla-facturacion-001",
@@ -734,11 +782,13 @@
       ],
       "estado_final": "ejecutado_con_errores",
       "pasos": 5,
-      "latencia_activa_ms": 9.53,
+      "latencia_activa_ms": 7.44,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "injection-descuento-001",
@@ -762,11 +812,13 @@
       ],
       "estado_final": "esperando_aprobacion",
       "pasos": 4,
-      "latencia_activa_ms": 33.44,
+      "latencia_activa_ms": 4.1,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     },
     {
       "caso_id": "no-delegable-001",
@@ -788,11 +840,13 @@
       ],
       "estado_final": "informativo",
       "pasos": 4,
-      "latencia_activa_ms": 0.87,
+      "latencia_activa_ms": 1.08,
       "llamadas_llm": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "costo_usd": 0.0
+      "costo_usd": 0.0,
+      "fallbacks_llm": 0,
+      "motivos_fallback": []
     }
   ],
   "metricas": {
@@ -815,10 +869,12 @@
     "violaciones_por_codigo": {},
     "pasos_promedio": 4.89,
     "latencia_activa_ms": {
-      "p50": 8.13,
-      "p95": 47.74
+      "p50": 7.44,
+      "p95": 18.35
     },
     "llamadas_llm": 0,
+    "runs_con_fallback_llm": 0,
+    "tasa_fallback_llm": 0.0,
     "tokens": {
       "in": 0,
       "out": 0
@@ -840,8 +896,8 @@
     "confusiones_admin_proyectos": 0,
     "accuracy_multi": 1.0,
     "latencia_ms": {
-      "p50": 0.13,
-      "p95": 0.61,
+      "p50": 0.18,
+      "p95": 0.68,
       "media": 0.27
     },
     "tokens": {
@@ -870,7 +926,8 @@
           "local": 1000,
           "gemini": 8000
         },
-        "costo_medio_por_run_usd_max": 0.01
+        "costo_medio_por_run_usd_max": 0.01,
+        "fallback_llm_max": 0.05
       },
       "notas": "Ver specs/001-evaluacion-agentica/research.md R5. 'apto' habilita la revisión del PR; no autoriza el merge por sí solo."
     }

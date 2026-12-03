@@ -59,7 +59,7 @@
 - [X] T016 [US2] Repeticiones N y variabilidad por caso (k/N) en `runner.py` y `metricas.py` [6/12]
 - [X] T017 [US2] `no_evaluable` cuando falta credencial o el LLM falla en todos los intentos [6/12]
 - [X] T018 [US2] Comando `mora eval-comparar` (e2e + router en ambas variantes) [6/12]
-- [ ] T019 [US2] Correr con Gemini, revisar los casos fallidos y ajustar prompts de frontera (router y agentes) sin empeorar el baseline; cada ajuste con su test usando FakeLLM [6/12–7/12]
+- [~] T019 [US2] Correr con Gemini, revisar los casos fallidos y ajustar prompts de frontera (router y agentes) sin empeorar el baseline; cada ajuste con su test usando FakeLLM [6/12–7/12]
 - [ ] T020 [US2] Guardar los reportes finales en `eval/reports/` y actualizar las secciones Evaluación de `README.md` y `docs/evaluacion.md` [7/12]
 
 **Checkpoint**: reporte comparativo versionado y README actualizado.
