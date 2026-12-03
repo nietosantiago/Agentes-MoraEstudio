@@ -1,55 +1,69 @@
-# Plan de trabajo y pendientes
+# Plan de trabajo hasta la entrega
 
-Al **2/11/2026** (Clase 10), con entrega el **16/12/2026**. Regla: profundidad antes que ancho, siempre con algo que funcione de punta a punta.
+- **Fecha límite interna**: domingo **14/12/2026** (congelamiento + tag `v1.0-tfi`).
+- **Entrega**: 16/12/2026.
+- **Metodología**: Spec Kit (spec-driven development). Reglas del proyecto en
+  [`.specify/memory/constitution.md`](../.specify/memory/constitution.md).
 
-## Estado del cronograma
+## Features (Spec Kit)
 
-| Semana | Foco | Estado |
+| # | Feature | Estado | Artefactos | Peso en la rúbrica |
+|---|---|---|---|---|
+| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | spec ✅ · plan ✅ · tasks ✅ | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
+| 002 | Consola de administración y demo (flujo, HITL, traza, evals) | spec ✅ · plan ✅ · tasks ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
+| 003 | Facturación electrónica real (API directa, homologación) | spec ✅ · plan ⏳ | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
+
+## Cronograma
+
+| Día | Qué | Feature / tareas |
 |---|---|---|
-| 1 | Material del estudio + base cargada + skill de marca | 🟡 Estructura lista (esquema, seed de ejemplo, Skill con valores **provisorios**). **Falta el material real de la clienta** |
-| 2 | Grafo mínimo + 1 agente + revisión humana + ejecutor + checkpointing | ✅ Hecho, con los 4 agentes (modo local) |
-| 3 | Dataset de evaluación del router + logging de costo y latencia | 🟡 Herramienta y trazas listas; **falta el dataset real** |
-| 4 | Agentes 2, 3 y 4 + integración de facturación | 🟡 Agentes hechos (local). Facturación con mock: **falta elegir la API** |
-| 5 | Interfaz FastAPI + Docker + README | 🟡 API, UI y README hechos. Docker escrito pero **no probado** (no había daemon de Docker en el entorno) |
-| 6 | Ajuste fino, documentación, defensa | ⏳ |
+| mié 3/12 | Constitución, specs, planes y tareas | Spec Kit |
+| jue 4/12 | Registro de auditoría (base de 001 y 002) + gate | 001 T001–T006 |
+| vie 5/12 | Suite e2e: casos, runner, checks, métricas, reporte | 001 T007–T014 |
+| sáb 6/12 | CLI + comparación con Gemini real | 001 T015–T019 |
+| dom 7/12 | Ajuste de prompts con Gemini, README de evaluación · arranque de la consola (API, 409, health) | 001 T019–T022 · 002 T001–T003 |
+| lun 8/12 | API de la consola (grafo, flujo, eventos, checkpoints) + layout | 002 T004–T007 |
+| mar 9/12 | Flujo resaltado + panel HITL | 002 T008–T011 |
+| mié 10/12 | Traza, checkpoints, pestaña Evaluación · plan de 003 | 002 T012–T015 · 003 plan |
+| jue 11/12 | Demo y pulido de la consola · 003 implementación · opcionales (Langfuse, juez LLM) | 002 T016–T018 · 003 · 001 T024–T027 |
+| vie 12/12 | Docker Compose probado en tu PC, README final, capturas | Cierre |
+| sáb 13/12 | Grabar el video (3–5 min) · corrida final del gate | Cierre |
+| dom 14/12 | Congelamiento, PR final, tag `v1.0-tfi` | Cierre |
+| 15–16/12 | Margen · carga de la entrega | — |
 
-Como el código va adelantado, conviene usar el margen en lo que pesa en la nota y depende de la clienta: **material real, dataset real y prueba con Gemini**.
+**Orden de recorte** si falta tiempo: opcionales (juez LLM, Langfuse) → 003 (queda la facturación
+simulada, documentada) → US5/US4 de la consola. **No se recorta**: 001 US1–US2 y 002 US1–US2.
 
-**Punto de control (fin de la semana 3):** si el modo Gemini o la facturación real se complican, se presenta en modo local con la evaluación completa. El orden de descarte sigue siendo: primero contenidos, después proyectos.
+## Dependencias externas
 
-## Pendientes del contexto (§9)
+| Qué | De quién | Para cuándo | Si no llega |
+|---|---|---|---|
+| 30–40 consultas reales (anonimizadas) | Clienta | 7/12 | Se entrega con el dataset semilla, declarado como sintético |
+| Lista de precios, tono y paleta reales | Clienta | 10/12 | Quedan los valores provisorios, marcados como tales |
+| Credenciales de homologación de facturación | Clienta / autor | 10/12 | Se recorta 003 |
+| Prueba de `docker compose` | Autor (PC con Docker Desktop) | 12/12 | Se documenta el procedimiento con venv como "procedimiento verificable" |
 
-| Pendiente | Estado |
+## Cómo se trabaja cada feature
+
+1. Rama `feature/<nombre>` desde `main`.
+2. `/speckit-implement` sobre `tasks.md` (o implementación guiada por las tareas) y
+   `/speckit-converge` al final.
+3. `pytest -q` y `mora eval-e2e` en verde (gate `apto`).
+4. Pull request revisado y mergeado por el autor.
+
+## Checklist de entrega (instrucciones ITBA)
+
+| Requisito | Estado |
 |---|---|
-| Juntar material real: marca, precios, presupuestos viejos, consultas típicas | ⏳ **Depende de la clienta, arrancar ya.** Dónde va cada cosa: `skills/identidad-marca/` (marca, pilares, criterios), `data/seed/servicios.json` (precios), `eval/dataset_router.jsonl` (consultas) |
-| Dataset de evaluación (30–40 consultas reales, con limítrofes admin/proyectos) | 🟡 Formato y evaluador listos; dataset semilla de 36 casos |
-| Dónde vive el estado de cada obra y con qué tool se consulta | ✅ Tablas `obras`, `hitos`, `eventos`; tools `consultar_obra`, `proximos_hitos`, `actualizar_hito` |
-| Definir la skill de identidad de marca | 🟡 Estructura y valores provisorios marcados `[COMPLETAR]` |
-| Elegir API de facturación | ⏳ Interfaz `FacturacionProvider` lista. Candidatas: AFIP SDK (homologación), TusFacturasAPP, Facturante |
-| Definir qué acciones cuentan como "efecto externo" | ✅ Propuesta en [`arquitectura.md` §5](arquitectura.md#5-qué-cuenta-como-efecto-externo-resuelve-el-pendiente-9). Validar con la clienta |
-
-## Próximos pasos concretos
-1. Pedirle a la clienta: lista de precios real, 30–40 mensajes reales (de leads, de clientes y pedidos que ella misma se hace), tono y paleta, y 3 presupuestos viejos.
-2. Cargar ese material, etiquetar el dataset y correr `mora eval-router` en los modos local y gemini.
-3. Probar los 4 agentes con Gemini sobre los pedidos reales y ajustar los prompts de frontera.
-4. Elegir la API de facturación e implementar `FacturacionProvider` en homologación.
-5. Probar `docker compose up` en una máquina con Docker y desplegar Postgres en Supabase.
-
-## Checklist según las instrucciones oficiales de entrega (ITBA)
-> El PDF de instrucciones dice 8/11/2026, pero la fecha se **modificó al 16/12/2026**. Guardar la comunicación oficial del cambio.
-
-| Requisito de las instrucciones | Estado | Acción |
-|---|---|---|
-| 1. Capacidad agéntica: "debe existir una decisión del agente" | 🟡 | En modo local las decisiones son reglas. **Probar y demostrar en modo Gemini** (router + loop de tools) |
-| 2. Skill reutilizable | ✅ | Reemplazar los valores provisorios por el material real |
-| 3. Estado y memoria | ✅ | — |
-| 4. HITL (aprobar / modificar / rechazar) | ✅ | — |
-| 5. Integración externa "con valor real" | 🟡 | Gemini + Postgres. Sumar Supabase hosteado y/o una API de facturación en homologación |
-| 6. Interfaz accesible | ✅ | — |
-| 7. Ejecución reproducible | 🟡 | Procedimiento venv verificado en Windows. **Probar `docker compose`** |
-| 8. Evidencia de calidad | 🟡 | Evaluar con Gemini vs. reglas sobre un **dataset real** |
-| Arquitectura B: "delegación + consolidación de resultados" | ✅ | Router con subpedidos, `Send` en paralelo y nodo consolidador (`consolidacion.py`) |
-| Repositorio accesible + tag `v1.0-tfi` | ❌ | Arreglar el acceso a GitHub; el tag se crea al final |
-| README con las 13 secciones | ✅ | Actualizar los resultados de evaluación cuando estén el dataset real y Gemini. Confirmar integrantes |
-| Video de 3–5 min (recomendado) | ❌ | Problema → decisión agéntica → tool → HITL → resultado |
-| Formulario: nombre, integrantes, URLs, descripción (≤5 líneas) | ❌ | Al final |
+| 1. Capacidad agéntica con decisión real | 🟡 Validar con Gemini (001 US2) |
+| 2. Skill reutilizable | ✅ (valores de marca provisorios) |
+| 3. Estado y memoria | ✅ |
+| 4. HITL aprobar / modificar / rechazar | ✅ |
+| 5. Integración externa con valor real | 🟡 Gemini + Postgres; facturación real en 003 |
+| 6. Interfaz accesible | ✅ → mejora con la consola (002) |
+| 7. Ejecución reproducible | 🟡 Probar Docker Compose |
+| 8. Evidencia de calidad | 🟡 Suite e2e + gate (001) |
+| Arquitectura B: delegación + consolidación | ✅ |
+| README con las 13 secciones | ✅ (actualizar evaluación al cierre) |
+| Video 3–5 min | ⏳ 13/12 |
+| Repositorio accesible + tag `v1.0-tfi` | ⏳ 14/12 |
