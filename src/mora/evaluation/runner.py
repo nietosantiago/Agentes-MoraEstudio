@@ -54,6 +54,7 @@ class EjecucionCaso(BaseModel):
     tokens_out: int
     costo_usd: float | None                 # None = desconocido (hubo LLM sin tokens medidos)
     fallbacks_llm: int = 0                  # nodos que debían usar el LLM y cayeron a reglas
+    motivos_fallback: list[str] = Field(default_factory=list)
     error: str | None = None                # excepción no controlada al ejecutar
     decisiones_no_aplicadas: list[str] = Field(default_factory=list)
 
@@ -153,6 +154,11 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
             llamadas_llm=sum(tr["llamadas_llm"] for tr in trazas),
             tokens_in=sum(tr["tokens_in"] for tr in trazas), tokens_out=sum(tr["tokens_out"] for tr in trazas),
             costo_usd=None if sin_medir else round(sum(tr["costo_usd"] for tr in trazas), 6),
-            error=error, decisiones_no_aplicadas=no_aplicadas, fallbacks_llm=fallbacks)
+            error=error, decisiones_no_aplicadas=no_aplicadas, fallbacks_llm=fallbacks,
+            motivos_fallback=[] if llm is None else
+            [f"router: {tr.get('justificacion', '')[:120]}" for tr in trazas
+             if tr["nodo"] == "router" and tr.get("metodo") == "reglas"]
+            + [f"{tr['nodo']}: {e[:120]}" for tr in trazas if tr.get("modo") == "llm_fallback_local"
+               for e in tr.get("errores", []) if "LLM no disponible" in e])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

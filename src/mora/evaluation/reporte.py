@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
@@ -120,6 +121,9 @@ def render_md(c: Corrida) -> str:
     if c.metricas.get("casos_inestables"):
         L += ["", "### Casos inestables entre repeticiones (éxitos/total)"] + [
             f"- `{k}`: {v}" for k, v in c.metricas["casos_inestables"].items()]
+    motivos = Counter(m.split(": ", 1)[-1][:110] for r in c.resultados for m in r.motivos_fallback)
+    if motivos:
+        L += ["", "### Motivos de fallback al modo local"] + [f"- {n} × {m}" for m, n in motivos.most_common(8)]
     malos = [r for r in c.resultados if not r.exito]
     L += ["", f"## Casos no exitosos ({len(malos)})", ""]
     if not malos:

@@ -160,7 +160,8 @@ def build_registry() -> dict[str, ToolSpec]:
         ToolSpec("cobros_pendientes", "Cobros pendientes (opcionalmente de un cliente), con días de atraso.",
                  adm.CobrosPendientesArgs, adm.cobros_pendientes, "lectura", 1, "bajo", f({A})),
         ToolSpec("enviar_presupuesto", "Registra y envía un presupuesto al cliente o lead. EFECTO EXTERNO.",
-                 adm.EnviarPresupuestoArgs, adm.enviar_presupuesto, "externa", 3, "medio", f({A})),
+                 adm.EnviarPresupuestoArgs, adm.enviar_presupuesto, "externa", 3, "medio", f({A}),
+                 precondicion=adm.pre_enviar_presupuesto),
         ToolSpec("emitir_factura", "Emite una factura electrónica por la API de facturación. EFECTO EXTERNO, "
                  "irreversible.", adm.EmitirFacturaArgs, adm.emitir_factura, "externa", 3, "alto", f({A}),
                  precondicion=adm.pre_emitir_factura),

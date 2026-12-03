@@ -16,8 +16,8 @@ class AgenteProyectos(AgenteBase):
                 "proveedores. NO tocás presupuestos, facturas ni cobros (eso es del agente administrativo). "
                 "Regla: si el pedido menciona un atraso, una nueva fecha o que algo se cumplió, SIEMPRE proponé "
                 "`actualizar_hito` sobre el hito correspondiente (estado 'atrasado' si no hay fecha nueva, o la "
-                "nueva fecha), además de avisar al cliente con `enviar_mensaje` si te lo piden. Avisar sin "
-                "registrar deja la agenda inconsistente.")
+                "nueva fecha). Proponé `enviar_mensaje` al cliente SOLO si el pedido lo pide explícitamente "
+                "(avisale, contale, informale); si no lo pide, no le escribas.")
 
     def _obra(self, e) -> dict | None:
         cliente = self.cliente_en_texto(e)

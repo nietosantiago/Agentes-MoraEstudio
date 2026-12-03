@@ -1,6 +1,8 @@
 """Proveedor Gemini: structured output + validación Pydantic + un retry de validación."""
 from __future__ import annotations
 
+import os
+import threading
 import time
 from typing import TypeVar
 
@@ -25,10 +27,25 @@ class GeminiProvider:
 
     TRANSITORIOS = {429, 500, 503}
 
+    _lock = threading.Lock()
+    _ultima = 0.0
+
+    def _esperar_turno(self) -> None:
+        """Limita las llamadas por minuto (MORA_GEMINI_RPM) para no agotar la cuota; compartido entre hilos."""
+        rpm = float(os.getenv("MORA_GEMINI_RPM", "0") or 0)
+        if rpm <= 0:
+            return
+        with GeminiProvider._lock:
+            espera = GeminiProvider._ultima + 60.0 / rpm - time.monotonic()
+            if espera > 0:
+                time.sleep(espera)
+            GeminiProvider._ultima = time.monotonic()
+
     def _llamar(self, types, system: str, prompt: str, schema):
         """Reintento acotado (2) solo para errores transitorios. Una llamada al LLM no tiene efectos."""
         espera = 2.0
         for intento in range(3):
+            self._esperar_turno()
             try:
                 return self._client.models.generate_content(
                     model=self.model, contents=prompt,

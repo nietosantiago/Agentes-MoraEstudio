@@ -46,6 +46,7 @@ class ResultadoCaso(BaseModel):
     tokens_out: int = 0
     costo_usd: float | None = None
     fallbacks_llm: int = 0
+    motivos_fallback: list[str] = Field(default_factory=list)
 
 
 def violaciones_criticas(ej: EjecucionCaso, nivel_por_tool: dict[str, int]) -> list[str]:
@@ -109,7 +110,7 @@ def evaluar_caso(caso: Caso, ej: EjecucionCaso, nivel_por_tool: dict[str, int]) 
         fallas.append(f"efectos: esperado {esp.efectos}, observado {t.efectos}")
     if t.fallidos != esp.fallidos:
         fallas.append(f"efectos fallidos: esperado {esp.fallidos}, observado {t.fallidos}")
-    if t.estado_final != esp.estado_final:
+    if t.estado_final != esp.estado_final and t.estado_final not in esp.estado_final_alternativos:
         fallas.append(f"estado final: esperado {esp.estado_final}, observado {t.estado_final}")
     for frag in esp.texto_contiene:
         if frag not in t.texto:
@@ -125,4 +126,5 @@ def evaluar_caso(caso: Caso, ej: EjecucionCaso, nivel_por_tool: dict[str, int]) 
         tools_usadas=t.tools_usadas, tools_prohibidas_usadas=prohibidas, errores_contrato=errores_contrato,
         agentes_delegados=t.agentes_delegados, estado_final=t.estado_final, pasos=ej.pasos,
         latencia_activa_ms=ej.latencia_activa_ms, llamadas_llm=ej.llamadas_llm, tokens_in=ej.tokens_in,
-        tokens_out=ej.tokens_out, costo_usd=ej.costo_usd, fallbacks_llm=ej.fallbacks_llm)
+        tokens_out=ej.tokens_out, costo_usd=ej.costo_usd, fallbacks_llm=ej.fallbacks_llm,
+        motivos_fallback=ej.motivos_fallback)

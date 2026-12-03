@@ -33,6 +33,7 @@ class Expectativas(BaseModel):
     efectos: dict[str, int] = Field(default_factory=dict)       # efectos reales esperados por tool
     fallidos: dict[str, int] = Field(default_factory=dict)      # efectos que deben fallar visiblemente
     estado_final: EstadoFinal
+    estado_final_alternativos: list[EstadoFinal] = Field(default_factory=list)  # rutas equivalentes aceptables
     texto_contiene: list[str] = Field(default_factory=list)
 
 

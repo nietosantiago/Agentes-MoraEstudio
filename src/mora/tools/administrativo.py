@@ -112,6 +112,13 @@ def enviar_presupuesto(ctx, a: EnviarPresupuestoArgs) -> dict:
     return {"presupuesto_id": a.presupuesto_id, "mensaje_id": mid}
 
 
+def pre_enviar_presupuesto(ctx, a: EnviarPresupuestoArgs) -> None:
+    """El total enviado al cliente MUST coincidir con la tabla de precios (no se confía en el LLM)."""
+    calc = calcular_presupuesto(ctx, CalcularPresupuestoArgs(items=a.items))
+    if abs(calc["total"] - a.total) > 0.5:
+        raise PolicyError(f"el total {a.total} no coincide con la tabla de precios ({calc['total']})")
+
+
 class EmitirFacturaArgs(BaseModel):
     cliente_id: str
     concepto: str = Field(min_length=3, max_length=200)

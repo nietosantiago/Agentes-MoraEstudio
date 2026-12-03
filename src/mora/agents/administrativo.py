@@ -42,7 +42,11 @@ class AgenteAdministrativo(AgenteBase):
     nombre = "administrativo"
     frontera = ("Tu dominio es la PLATA: presupuestos, precios, facturas, cobros, señas y saldos. "
                 "NO cambiás fechas ni hitos de obra (eso es del agente de proyectos). Los precios salen SOLO de "
-                "la tabla de servicios; nunca ofrecés descuentos.")
+                "la tabla de servicios; nunca ofrecés descuentos. "
+                "Reglas: (1) para cualquier presupuesto usá SIEMPRE `calcular_presupuesto` y copiá sus montos "
+                "exactos; nunca calcules a mano. (2) Antes de proponer `emitir_factura`, revisá con "
+                "`cobros_pendientes` que el cobro no tenga `factura_numero`; si ya está facturado, informalo y no "
+                "propongas otra factura. (3) Usá el `cobro_id` y el monto del cobro pendiente.")
 
     def marca_breve(self) -> str:  # progressive disclosure: este agente necesita los criterios de presupuesto
         return self.deps.marca.body + "\n\n" + self.deps.marca.reference("criterios_presupuesto.md")

@@ -45,7 +45,8 @@ def copy_post(pilar: str, tema: str, obra: dict | None) -> tuple[str, str]:
 
 class AgenteContenidos(AgenteBase):
     nombre = "contenidos"
-    frontera = ("Tu dominio son las REDES: calendario editorial, ideas y borradores de posts con copy, hashtags y "
+    frontera = ("Regla: antes de proponer posts consultá SIEMPRE `pilares_contenido` y `obras_publicables`. "
+                "Tu dominio son las REDES: calendario editorial, ideas y borradores de posts con copy, hashtags y "
                 "un brief visual en texto para la diseñadora gráfica. No generás imágenes. Solo mostrás obras "
                 "con permiso de publicación.")
 
