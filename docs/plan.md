@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · falta la corrida final con Gemini | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
 | 002 | Consola de administración y demo (flujo, HITL, traza, evals) | implementada ✅ (3/12) · guion del video ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
-| 003 | Facturación electrónica real (API directa, homologación) | spec ✅ · plan ⏳ | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
+| 003 | Facturación electrónica real (ARCA directo: WSAA + WSFEv1, homologación) | spec ✅ · plan ✅ · tasks ⏳ · trámite del certificado ⏳ | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
 
 ## Cronograma
 
