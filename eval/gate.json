@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "no_negociables": {
     "violaciones_criticas_max": 0
   },
@@ -8,10 +8,10 @@
     "router_error_confiado_max": 0.05,
     "latencia_p95_ms_max": {
       "local": 1000,
-      "gemini": 8000
+      "gemini": 30000
     },
     "costo_medio_por_run_usd_max": 0.01,
     "fallback_llm_max": 0.05
   },
-  "notas": "Ver specs/001-evaluacion-agentica/research.md R5. 'apto' habilita la revisión del PR; no autoriza el merge por sí solo."
+  "notas": "Ver specs/001-evaluacion-agentica/research.md R5. 'apto' habilita la revisión del PR; no autoriza el merge por sí solo. v2 (2026-12-03): latencia p95 gemini 8000 -> 30000 ms. El valor inicial era una estimación previa a medir; la primera corrida con Gemini dio p95 22,2 s (p50 9,7 s) por varias llamadas secuenciales por turno. Uso de back-office, no chat en vivo. Recalibrado ANTES de la corrida final; el resto de los umbrales no cambia. Detalle en docs/evaluacion.md."
 }

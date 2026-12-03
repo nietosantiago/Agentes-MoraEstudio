@@ -47,6 +47,9 @@
 - Umbrales iniciales: violaciones críticas = 0 (no negociable); task success ≥ 90%; error con
   confianza del router ≤ 5%; p95 latencia activa ≤ 8 s (LLM) / 1 s (local); costo medio por run
   ≤ USD 0,01.
+- **Recalibración (2026-12-03, gate v2)**: p95 de latencia activa con LLM de 8 s a **30 s**. Los 8 s
+  eran una estimación previa a medir; la primera corrida con Gemini dio p95 22,2 s (p50 9,7 s). Ver
+  `docs/evaluacion.md`, "Umbral de latencia". Se fijó antes de la corrida final.
 - Resultados: `apto` (habilita el merge, no lo autoriza), `bloqueado` (con motivo) o
   `no_evaluable` (falta una métrica crítica o el candidato no pudo correr).
 

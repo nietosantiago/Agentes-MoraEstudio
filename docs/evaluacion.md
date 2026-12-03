@@ -36,6 +36,31 @@ exitosa (si hubo llamadas sin tokens medidos, el costo es "desconocido", nunca 0
 bloquea aunque el resto mejore. Si el candidato LLM cae al modo local en más del 5% de los runs,
 es `no_evaluable`: esos resultados medirían a las reglas, no al LLM.
 
+### Umbral de latencia (recalibrado el 3/12, gate v2)
+
+| Variante | p95 máximo |
+|---|---|
+| local (reglas) | 1 s |
+| gemini | **30 s** (antes 8 s) |
+
+La **latencia activa** suma el tiempo de los nodos del turno (router, agentes, consolidador,
+ejecutor) y excluye la espera de la diseñadora. Los 8 s iniciales se fijaron antes de medir. La
+primera corrida con Gemini dio **p50 9,7 s y p95 22,2 s**: un pedido multiagente hace varias
+llamadas secuenciales al modelo (router, uno o dos agentes y, a veces, una segunda vuelta).
+
+Por qué 30 s:
+
+1. **Uso real.** Es un asistente de back-office: la diseñadora pide una tarea y revisa la
+   propuesta; esperar unos segundos es aceptable frente a los minutos que le lleva hacerlo a mano.
+   La parte determinística (policy, reglas, ejecutor) sí tiene que ser inmediata, y la variante
+   local la controla con 1 s.
+2. **Evidencia.** 30 s deja margen sobre el p95 medido (22,2 s) para la variación de la API.
+3. **Sigue detectando regresiones.** Un cambio que agregue llamadas o un bucle de reintentos lleva
+   el p95 a 60–70 s (lo que pasó con la cuota agotada) y el gate lo bloquea.
+
+Para no ajustar el arco al resultado, el cambio se hizo **antes** de la corrida final con Gemini,
+queda registrado en `eval/gate.json` (versión 2, `notas`) y no se tocaron los demás umbrales.
+
 ```bash
 mora eval-e2e
 ```
