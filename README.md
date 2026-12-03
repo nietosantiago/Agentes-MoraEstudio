@@ -116,7 +116,7 @@ cp .env.example .env
 |---|---|---|
 | `MORA_LLM` | `local` | `local` = sin LLM (reglas, sin API key) · `gemini` = router y agentes con LLM |
 | `GEMINI_API_KEY` | — | Requerida si `MORA_LLM=gemini` |
-| `MORA_GEMINI_MODEL` | `gemini-2.5-flash` | Modelo |
+| `MORA_GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo |
 | `MORA_PRECIO_INPUT_1M_USD` / `OUTPUT` | 0.30 / 2.50 | Para estimar el costo en las trazas |
 | `MORA_UMBRAL_ROUTER` | `0.60` | Debajo de este valor, el router pide aclaración |
 | `MORA_DATABASE_URL` | vacío | Vacío = SQLite local · `postgresql://...` = Postgres/Supabase |

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings:
     llm: str = "local"                       # "local" (reglas, sin API key) | "gemini"
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     # Precios por 1M tokens para estimar costo (configurables: verificar la lista vigente de Google)
     precio_input_1m_usd: float = 0.30
     precio_output_1m_usd: float = 2.50
@@ -42,7 +42,7 @@ def load_settings(**overrides) -> Settings:
     values = dict(
         llm=os.getenv("MORA_LLM", "local"),
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-        gemini_model=os.getenv("MORA_GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=os.getenv("MORA_GEMINI_MODEL", "gemini-3.5-flash-lite"),
         precio_input_1m_usd=float(os.getenv("MORA_PRECIO_INPUT_1M_USD", "0.30")),
         precio_output_1m_usd=float(os.getenv("MORA_PRECIO_OUTPUT_1M_USD", "2.50")),
         umbral_router=float(os.getenv("MORA_UMBRAL_ROUTER", "0.60")),

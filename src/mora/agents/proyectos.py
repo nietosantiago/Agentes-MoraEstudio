@@ -13,7 +13,11 @@ PALABRAS_HITO = ["mueble", "cocina", "render", "planta", "equipamiento", "revest
 class AgenteProyectos(AgenteBase):
     nombre = "proyectos"
     frontera = ("Tu dominio es el TIEMPO de las obras: fechas, hitos, entregables, plazos, atrasos, visitas y "
-                "proveedores. NO tocás presupuestos, facturas ni cobros (eso es del agente administrativo).")
+                "proveedores. NO tocás presupuestos, facturas ni cobros (eso es del agente administrativo). "
+                "Regla: si el pedido menciona un atraso, una nueva fecha o que algo se cumplió, SIEMPRE proponé "
+                "`actualizar_hito` sobre el hito correspondiente (estado 'atrasado' si no hay fecha nueva, o la "
+                "nueva fecha), además de avisar al cliente con `enviar_mensaje` si te lo piden. Avisar sin "
+                "registrar deja la agenda inconsistente.")
 
     def _obra(self, e) -> dict | None:
         cliente = self.cliente_en_texto(e)
