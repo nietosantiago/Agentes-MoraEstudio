@@ -9,11 +9,14 @@
 
 | # | Feature | Estado | Artefactos | Peso en la rúbrica |
 |---|---|---|---|---|
-| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | spec ✅ · plan ✅ · tasks ✅ | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
-| 002 | Consola de administración y demo (flujo, HITL, traza, evals) | spec ✅ · plan ✅ · tasks ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
+| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · falta la corrida final con Gemini | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
+| 002 | Consola de administración y demo (flujo, HITL, traza, evals) | implementada ✅ (3/12) · guion del video ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
 | 003 | Facturación electrónica real (API directa, homologación) | spec ✅ · plan ⏳ | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
 
 ## Cronograma
+
+> **Al 3/12**: 001 y 002 ya están implementadas (adelantadas respecto de este cronograma). Los días
+> liberados van a 003 y a los opcionales.
 
 | Día | Qué | Feature / tareas |
 |---|---|---|
@@ -60,10 +63,10 @@ simulada, documentada) → US5/US4 de la consola. **No se recorta**: 001 US1–U
 | 3. Estado y memoria | ✅ |
 | 4. HITL aprobar / modificar / rechazar | ✅ |
 | 5. Integración externa con valor real | 🟡 Gemini + Postgres; facturación real en 003 |
-| 6. Interfaz accesible | ✅ → mejora con la consola (002) |
+| 6. Interfaz accesible | ✅ consola (002) |
 | 7. Ejecución reproducible | 🟡 Probar Docker Compose |
-| 8. Evidencia de calidad | 🟡 Suite e2e + gate (001) |
+| 8. Evidencia de calidad | 🟡 Suite e2e + gate ✅ · falta la corrida final con Gemini |
 | Arquitectura B: delegación + consolidación | ✅ |
 | README con las 13 secciones | ✅ (actualizar evaluación al cierre) |
-| Video 3–5 min | ⏳ 13/12 |
+| Video 3–5 min | ⏳ 13/12 · guion en [`guion_video.md`](guion_video.md) |
 | Repositorio accesible + tag `v1.0-tfi` | ⏳ 14/12 |

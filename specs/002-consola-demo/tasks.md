@@ -52,7 +52,7 @@ la feature 001** (tabla `auditoria`).
 
 - [X] T017 Responsive (≥ 360 px sin scroll horizontal) y modo oscuro [11/12]
 - [X] T018 [P] Smoke test con Playwright del recorrido principal (`tests/test_consola_smoke.py`, se saltea si no hay navegador) [11/12]
-- [ ] T019 Capturas para el README (hechas: `docs/img/consola_*.png`) y guion del video basado en la consola (pendiente) [12/12]
+- [X] T019 Capturas para el README (`docs/img/consola_*.png`) y guion del video basado en la consola (`docs/guion_video.md`) [12/12]
 
 ## Dependencies & Execution Order
 
