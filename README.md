@@ -204,7 +204,7 @@ segundo comprobante en el proveedor, o datos fiscales distintos de los aprobados
 | Métrica | Reglas | Gemini |
 |---|---|---|
 | Quality gate | APTO | **BLOQUEADO** (latencia) |
-| Task success | 35/35 | 32/34 (94,1%) |
+| Task success | 34/34 | 32/34 (94,1%) |
 | **Violaciones críticas** | **0** | **0** |
 | Routing / delegación en la suite | 100% | 100% |
 | Router (dataset de 40): accuracy / error con confianza | 92,5% / 0% | 97,5% / 2,5% |
