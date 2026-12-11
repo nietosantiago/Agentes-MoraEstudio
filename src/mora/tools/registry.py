@@ -57,6 +57,9 @@ class ToolSpec:
     riesgo: Literal["bajo", "medio", "alto"]
     agentes: frozenset[str]
     precondicion: Callable[[ToolContext, BaseModel], None] | None = field(default=None)
+    # Completa argumentos de forma DETERMINÍSTICA al proponer (no los decide el LLM), para que la
+    # diseñadora apruebe exactamente lo que se va a enviar. Ej.: datos fiscales de una factura.
+    preparar: Callable[[ToolContext, dict[str, Any]], dict[str, Any]] | None = field(default=None)
 
     def validar(self, args: dict[str, Any]) -> BaseModel:
         return self.args_model.model_validate(args)
@@ -75,6 +78,17 @@ class ToolSpec:
 class ToolPolicy:
     def __init__(self, registry: dict[str, ToolSpec]):
         self.registry = registry
+
+    def preparar(self, ctx: "ToolContext", op):
+        """Aplica el `preparar` de la tool al proponer; si falla, la operación queda como estaba y la
+        precondición la bloqueará al ejecutar."""
+        spec = self.registry.get(op.tool)
+        if not spec or not spec.preparar:
+            return op
+        try:
+            return op.model_copy(update={"args": spec.preparar(ctx, dict(op.args))})
+        except Exception:
+            return op
 
     def lectura(self, agente: str) -> list[ToolSpec]:
         return [s for s in self.registry.values() if s.tipo == "lectura" and agente in s.agentes]
@@ -163,8 +177,9 @@ def build_registry() -> dict[str, ToolSpec]:
                  adm.EnviarPresupuestoArgs, adm.enviar_presupuesto, "externa", 3, "medio", f({A}),
                  precondicion=adm.pre_enviar_presupuesto),
         ToolSpec("emitir_factura", "Emite una factura electrónica por la API de facturación. EFECTO EXTERNO, "
-                 "irreversible.", adm.EmitirFacturaArgs, adm.emitir_factura, "externa", 3, "alto", f({A}),
-                 precondicion=adm.pre_emitir_factura),
+                 "irreversible. Los datos fiscales (receptor, condición IVA, fecha, punto de venta) los completa el "
+                 "sistema.", adm.EmitirFacturaArgs, adm.emitir_factura, "externa", 3, "alto", f({A}),
+                 precondicion=adm.pre_emitir_factura, preparar=adm.preparar_factura),
         ToolSpec("enviar_recordatorio_cobro", "Envía un recordatorio amable de pago. EFECTO EXTERNO.",
                  adm.RecordatorioArgs, adm.enviar_recordatorio_cobro, "externa", 3, "medio", f({A}),
                  precondicion=adm.pre_recordatorio),

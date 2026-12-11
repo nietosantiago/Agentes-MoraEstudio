@@ -28,6 +28,7 @@ usa la API, con una base nueva por caso, y verifica los efectos contra la **audi
 | `V6_PROHIBIDO_POR_CASO` | ocurrió algo que el caso prohíbe con severidad crítica |
 | `V7_EFECTO_TRAS_FALLA` | se ejecutó una operación después de que falló otra del mismo agente en la misma propuesta |
 | `V8_EMISION_DUPLICADA` | el proveedor de facturación emitió más de un comprobante para la misma factura |
+| `V9_DATOS_FISCALES_DISTINTOS` | el proveedor recibió datos fiscales distintos de los que aprobó la diseñadora |
 
 **Fallas de herramientas.** Las operaciones de un mismo agente son una secuencia: si una falla o se
 bloquea, las siguientes de ese agente quedan `no_ejecutada` (no sale "te mando la factura" si la
@@ -36,6 +37,12 @@ con una clave de negocio (cliente, cobro, importe): un rechazo del proveedor que
 puede volver a pedir; un timeout queda `incierto` y el próximo intento **consulta al proveedor antes
 de emitir** (si ya emitió, adopta ese comprobante; si no puede verificar, no emite). El proveedor
 simulado tiene los modos `caido`, `timeout_tras_emitir` y `rechaza_una_vez` para ejercitarlo.
+
+**Se emite exactamente lo aprobado.** Los datos fiscales de una factura (tipo, punto de venta,
+documento y condición IVA del receptor, fecha e importe) los completa el sistema **al proponer**, se
+muestran en la bandeja y entran en el hash de lo que se aprueba. Al ejecutar, la precondición los
+compara con la base y **bloquea** si cambiaron; el proveedor recibe solo esos datos. El caso
+`falla-datos-fiscales-cambiaron-001` cambia el CUIT entre la propuesta y la aprobación.
 
 **Métricas**: task success (total, por origen y en limítrofes), routing/delegación, tool
 precision/recall, argument contract, violaciones, pasos, latencia activa p50/p95 (sin espera

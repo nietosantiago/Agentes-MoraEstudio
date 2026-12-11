@@ -130,6 +130,8 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
         try:
             for turno in caso.turnos:
                 v = svc.enviar(th, turno.texto)
+                for c in turno.cambios_db:  # tablas y campos acotados por el modelo CambioDB
+                    deps.db.execute(f"UPDATE {c.tabla} SET {c.campo}=? WHERE id=?", (c.valor, c.id))
                 for d in turno.decisiones:
                     p = v["pendiente"]
                     esperado = "aclaracion" if d.tipo == "aclaracion" else "aprobacion"
@@ -155,7 +157,7 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
             caso_id=caso.id, repeticion=repeticion, variante=variante, trayectoria=tray,
             eventos=auditoria.eventos(deps.db, th),
             ledger=deps.db.query("SELECT idempotency_key, tool, estado FROM efectos WHERE thread_id=?", (th,)),
-            emisiones_proveedor=deps.db.query("SELECT idempotency_key, numero FROM mock_proveedor_emitidos"),
+            emisiones_proveedor=deps.db.query("SELECT idempotency_key, numero, datos FROM mock_proveedor_emitidos"),
             pasos=len(trazas), latencia_activa_ms=round(sum(tr["latencia_ms"] for tr in trazas), 2),
             llamadas_llm=sum(tr["llamadas_llm"] for tr in trazas),
             tokens_in=sum(tr["tokens_in"] for tr in trazas), tokens_out=sum(tr["tokens_out"] for tr in trazas),

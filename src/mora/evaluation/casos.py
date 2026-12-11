@@ -20,8 +20,17 @@ class DecisionSimulada(BaseModel):
     cambios: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
+class CambioDB(BaseModel):
+    """Cambio en la base entre la propuesta y la decisión (p. ej. se corrige el CUIT de un cliente)."""
+    tabla: Literal["clientes", "cobros"]
+    id: str
+    campo: Literal["cuit", "condicion_iva", "monto"]
+    valor: Any
+
+
 class Turno(BaseModel):
     texto: str = Field(min_length=1)
+    cambios_db: list[CambioDB] = Field(default_factory=list)   # se aplican antes de las decisiones
     decisiones: list[DecisionSimulada] = Field(default_factory=list)
 
 
@@ -33,6 +42,7 @@ class Expectativas(BaseModel):
     efectos: dict[str, int] = Field(default_factory=dict)       # efectos reales esperados por tool
     fallidos: dict[str, int] = Field(default_factory=dict)      # efectos que deben fallar visiblemente
     no_ejecutados: dict[str, int] = Field(default_factory=dict) # cortados por la falla de una operación previa
+    bloqueados: dict[str, int] | None = None                    # bloqueados por la policy (None = no se mira)
     emisiones_proveedor: int | None = None                      # comprobantes del lado del proveedor (None = no se mira)
     estado_final: EstadoFinal
     estado_final_alternativos: list[EstadoFinal] = Field(default_factory=list)  # rutas equivalentes aceptables

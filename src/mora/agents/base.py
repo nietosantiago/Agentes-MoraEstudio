@@ -75,7 +75,8 @@ class AgenteBase:
             return {"error": msg}
 
     def proponer(self, e: EntradaAgente, resumen: str, ops: list[Operacion], justificacion: str = "") -> AccionPendiente:
-        ops = [o.model_copy(update={"agente": self.nombre}) for o in ops]
+        ops = [self.deps.policy.preparar(self.deps.tool_ctx, o.model_copy(update={"agente": self.nombre}))
+               for o in ops]
         riesgo, externo = self.deps.policy.clasificar(self.nombre, ops)  # riesgo lo define el registry, no el LLM
         return AccionPendiente(accion_id=f"t{e.turno}-{self.nombre}", agente=self.nombre, resumen=resumen,
                                justificacion=justificacion, operaciones=ops, riesgo=riesgo, efecto_externo=externo,

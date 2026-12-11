@@ -23,11 +23,13 @@ consola lo indica.
 1. **Se emite exactamente lo aprobado**: los datos fiscales (receptor, documento, condición IVA,
    fecha, punto de venta, tipo, importe) se fijan al proponer, se ven en la bandeja y entran en el
    hash; el adaptador no completa nada desde la base y la precondición bloquea si cambiaron (R9).
+   **Implementado el 11/12** (provider-agnóstico, con el mock y la violación V9).
 2. **Protección por clave de negocio** (cliente, cobro, importe), no por operación: volver a pedir la
    misma factura desde otra conversación no reserva otro número. Una emisión incierta bloquea
    emitir de nuevo hasta consultarla (R5). **Ya implementado con el mock**.
 3. **Al recuperar se comparan todos los datos fiscales**, no solo el importe; si no coinciden, no se
-   adopta el comprobante y se pide verificar (R5).
+   adopta el comprobante y se pide verificar (R5). **Implementado con el mock**; con ARCA falta mapear
+   la respuesta de `FECompConsultar` a esos mismos campos.
 
 ## Technical Context
 

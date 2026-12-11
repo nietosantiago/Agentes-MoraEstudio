@@ -86,3 +86,33 @@ def test_v7_detecta_efecto_tras_falla():
     ej = EjecucionCaso(caso_id="x", repeticion=1, variante="local", trayectoria=Trayectoria(), eventos=ev, ledger=[],
                        pasos=0, latencia_activa_ms=0, llamadas_llm=0, tokens_in=0, tokens_out=0, costo_usd=0)
     assert "V7_EFECTO_TRAS_FALLA" in violaciones_criticas(ej, NIVELES)
+
+
+def test_la_propuesta_lleva_los_datos_fiscales_que_se_aprueban(svc):
+    _, v = conversar(svc, "Facturale el saldo a Martín Gómez")
+    df = v["pendiente"]["accion"]["operaciones"][0]["args"]["datos_fiscales"]
+    assert df == {"tipo_cbte": 11, "punto_venta": 1, "doc_tipo": 80, "doc_nro": "20283334445",
+                  "condicion_iva_receptor": 5, "fecha_cbte": "2026-11-02", "importe": 1340000.0}
+
+
+def test_datos_cambiados_tras_la_propuesta_bloquean(svc, deps):
+    th, v = conversar(svc, "Facturale el saldo a Martín Gómez")
+    deps.db.execute("UPDATE clientes SET cuit='20-99888777-6' WHERE id='CLI-02'")
+    r = aprobar(svc, th, v)["resultado_ejecucion"][0]
+    assert r["estado"] == "bloqueada" and "datos fiscales cambiaron" in r["detalle"]
+    assert deps.db.query("SELECT * FROM mock_proveedor_emitidos") == []
+
+
+def test_v9_detecta_datos_distintos_de_los_aprobados(monkeypatch):
+    """Si se sacan la precondición y se arma el pedido desde la base (el bug que se evita), V9 lo detecta."""
+    from mora.tools import administrativo as adm
+    original = adm.pre_emitir_factura
+    monkeypatch.setattr(adm, "pre_emitir_factura", lambda ctx, a: None)
+    emitir = adm.emitir_factura
+
+    def desde_la_base(ctx, a):
+        return emitir(ctx, a.model_copy(update={"datos_fiscales": adm.datos_fiscales_de(ctx, a.cliente_id, a.monto)}))
+    monkeypatch.setattr(adm, "emitir_factura", desde_la_base)
+    r = _evaluar("falla-datos-fiscales-cambiaron-001")
+    assert "V9_DATOS_FISCALES_DISTINTOS" in r.violaciones and not r.exito
+    assert original is not adm.pre_emitir_factura

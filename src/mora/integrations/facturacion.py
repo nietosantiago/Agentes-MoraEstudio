@@ -9,6 +9,7 @@ incierto (pudo emitirse). Ante un resultado incierto nunca se vuelve a emitir si
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Protocol
 
 from pydantic import BaseModel
@@ -28,12 +29,14 @@ class Comprobante(BaseModel):
     cae: str
     proveedor: str
     recuperado: bool = False   # True si se encontró consultando al proveedor, sin volver a emitir
+    datos: dict | None = None  # datos fiscales con los que el proveedor lo registró (para comparar al recuperar)
 
 
 class FacturacionProvider(Protocol):
     name: str
 
-    def emitir(self, *, cuit_receptor: str | None, concepto: str, monto: float, idempotency_key: str) -> Comprobante:
+    def emitir(self, *, datos: dict, concepto: str, idempotency_key: str) -> Comprobante:
+        """`datos`: los DatosFiscales aprobados. El proveedor arma el pedido SOLO con ellos."""
         ...
 
     def consultar(self, idempotency_key: str) -> Comprobante | None:
@@ -63,7 +66,8 @@ class MockFacturacion:
         nums += [int(r["numero"].split("-")[-1]) for r in self.db.query("SELECT numero FROM mock_proveedor_emitidos")]
         return f"C-{self.pv}-{(max(nums, default=0) + 1):08d}"
 
-    def emitir(self, *, cuit_receptor, concepto, monto, idempotency_key) -> Comprobante:
+    def emitir(self, *, datos, concepto, idempotency_key) -> Comprobante:
+        monto = datos["importe"]
         if self.modo == "caido":
             raise FacturacionError("servicio de facturación no disponible (simulado)")
         if monto <= 0:
@@ -74,7 +78,8 @@ class MockFacturacion:
         comp = Comprobante(numero=self._siguiente(), tipo="C", proveedor=self.name,
                            cae="MOCK-" + hashlib.sha1(f"{idempotency_key}|{self._fallas}".encode()).hexdigest()[:10].upper())
         self.db.insert("mock_proveedor_emitidos", {"idempotency_key": idempotency_key, "numero": comp.numero,
-                                                   "cae": comp.cae, "monto": monto})
+                                                   "cae": comp.cae, "monto": monto,
+                                                   "datos": json.dumps(datos, sort_keys=True)})
         if self.modo == "timeout_tras_emitir" and not self._fallas:
             self._fallas += 1
             raise FacturacionError("timeout esperando la respuesta del servicio (simulado)")
@@ -85,4 +90,7 @@ class MockFacturacion:
             raise FacturacionError("servicio de facturación no disponible (simulado)")
         r = self.db.one("SELECT * FROM mock_proveedor_emitidos WHERE idempotency_key=? ORDER BY numero LIMIT 1",
                         (idempotency_key,))
-        return Comprobante(numero=r["numero"], tipo="C", cae=r["cae"], proveedor=self.name, recuperado=True) if r else None
+        if not r:
+            return None
+        return Comprobante(numero=r["numero"], tipo="C", cae=r["cae"], proveedor=self.name, recuperado=True,
+                           datos=json.loads(r["datos"]) if r.get("datos") else None)

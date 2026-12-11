@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS comprobantes_fiscales (  -- reserva de cada emisión:
   numero TEXT, cae TEXT, error TEXT, actualizado TEXT);
 
 CREATE TABLE IF NOT EXISTS mock_proveedor_emitidos (  -- lo que "emitió" el proveedor simulado (su lado)
-  idempotency_key TEXT, numero TEXT, cae TEXT, monto DOUBLE PRECISION);
+  idempotency_key TEXT, numero TEXT, cae TEXT, monto DOUBLE PRECISION, datos TEXT);
 
 CREATE TABLE IF NOT EXISTS efectos (           -- ledger de idempotencia del ejecutor
   idempotency_key TEXT PRIMARY KEY, thread_id TEXT, tool TEXT, estado TEXT, resultado TEXT, creado TEXT);

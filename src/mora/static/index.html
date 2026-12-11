@@ -205,6 +205,12 @@ function renderBandeja() {
   if (a.observaciones?.length) h += `<div class="obs"><b>Para revisar</b><ul>${a.observaciones.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>`;
   a.operaciones.forEach((o, i) => {
     h += `<div class="op"><b>${i + 1}. ${esc(o.descripcion)}</b> <span class="muted">(${esc(o.agente || a.agente)} · ${esc(o.tool)})</span>`;
+    const df = o.args.datos_fiscales;
+    if (df) h += `<div class="out" style="margin-top:6px"><b>Datos fiscales que se envían</b> <span class="muted">(se aprueban tal cual)</span>
+      <table><tr><td>Comprobante</td><td>Factura C · punto de venta ${df.punto_venta}</td></tr>
+      <tr><td>Receptor</td><td>${df.doc_tipo === 80 ? "CUIT " + esc(df.doc_nro) : "Consumidor final sin identificar"}</td></tr>
+      <tr><td>Condición IVA</td><td>${({1: "Responsable inscripto", 5: "Consumidor final", 6: "Monotributo"})[df.condicion_iva_receptor] ?? df.condicion_iva_receptor}</td></tr>
+      <tr><td>Fecha</td><td>${esc(df.fecha_cbte)}</td></tr><tr><td>Importe</td><td><b>$ ${Number(df.importe).toLocaleString("es-AR")}</b></td></tr></table></div>`;
     if ("cuerpo" in o.args) h += `<textarea data-i="${i}" data-k="cuerpo" aria-label="Texto del mensaje ${i + 1}">${esc(o.args.cuerpo)}</textarea>`;
     h += `<details><summary>argumentos</summary><pre style="white-space:pre-wrap;font-size:11.5px">${esc(JSON.stringify(o.args, null, 1)).slice(0, 1500)}</pre></details></div>`;
   });

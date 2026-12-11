@@ -85,7 +85,9 @@ def _resumen_args(args: dict) -> dict:
     """Lo necesario para mostrar qué salió del estudio, sin volcar estructuras grandes en la auditoría."""
     out = {}
     for k, v in args.items():
-        if isinstance(v, (list, dict)):
+        if isinstance(v, dict) and len(v) <= 10 and all(not isinstance(x, (list, dict)) for x in v.values()):
+            out[k] = v  # p. ej. datos fiscales aprobados: chicos y necesarios para auditar lo enviado
+        elif isinstance(v, (list, dict)):
             out[k] = f"[{len(v)} elementos]"
         elif isinstance(v, str):
             out[k] = v[:600]

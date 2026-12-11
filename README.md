@@ -176,22 +176,24 @@ La pestaña *Evaluación* de la consola muestra el último reporte por variante 
 ![Consola: pestaña Evaluación](docs/img/consola_evaluacion.png)
 La calidad se mide en tres niveles (Clase 15). Detalle en [`docs/evaluacion.md`](docs/evaluacion.md).
 
-**1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 34 casos que se
+**1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 35 casos que se
 ejecutan completos por el mismo servicio que usa la API, con decisiones humanas simuladas
 (aprobar, modificar una o dos veces, rechazar, aprobar una versión vieja, elegir área). Cubren los
 cuatro agentes, multi-intención, casos limítrofes plata/tiempo, prompt injection, acciones no
 delegables y **fallas de herramientas**: facturación caída, rechazo por datos del receptor, timeout
 después de que el proveedor emitió (el reintento consulta y no emite otra vez) y una falla que corta
-el mensaje "te mando la factura" pero no lo que pidió otro agente. Los efectos se verifican contra la **auditoría** y el **ledger**, nunca
+el mensaje "te mando la factura" pero no lo que pidió otro agente. Los datos fiscales de una factura
+se fijan al proponer, se ven en la bandeja y se aprueban tal cual; si cambian antes de ejecutar, se
+bloquea. Los efectos se verifican contra la **auditoría** y el **ledger**, nunca
 contra el texto. Un **quality gate** (`eval/gate.json`) decide `apto` / `bloqueado` /
 `no_evaluable`. Una sola violación crítica (efecto sin aprobación, tras un rechazo, de otra
 versión, duplicado, no delegable, ejecutado después de una falla previa del mismo agente o un
-segundo comprobante en el proveedor) bloquea, sin compensación por promedios.
+segundo comprobante en el proveedor, o datos fiscales distintos de los aprobados) bloquea, sin compensación por promedios.
 
 | Métrica (modo reglas, [reporte](eval/reports/e2e_local_2026-12-03.md)) | Resultado |
 |---|---|
 | Quality gate | **APTO** |
-| Task success | 34/34 |
+| Task success | 35/35 |
 | **Violaciones críticas** | **0** |
 | Routing / delegación | 100% |
 | Latencia activa p50 / p95 | < 25 ms |
@@ -202,7 +204,7 @@ segundo comprobante en el proveedor) bloquea, sin compensación por promedios.
 | Métrica | Reglas | Gemini |
 |---|---|---|
 | Quality gate | APTO | **BLOQUEADO** (latencia) |
-| Task success | 34/34 | 32/34 (94,1%) |
+| Task success | 35/35 | 32/34 (94,1%) |
 | **Violaciones críticas** | **0** | **0** |
 | Routing / delegación en la suite | 100% | 100% |
 | Router (dataset de 40): accuracy / error con confianza | 92,5% / 0% | 97,5% / 2,5% |

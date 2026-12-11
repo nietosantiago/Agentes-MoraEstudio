@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime, timedelta
 
 from pydantic import BaseModel, Field
@@ -119,16 +120,51 @@ def pre_enviar_presupuesto(ctx, a: EnviarPresupuestoArgs) -> None:
         raise PolicyError(f"el total {a.total} no coincide con la tabla de precios ({calc['total']})")
 
 
+CONDICION_IVA = {"responsable_inscripto": 1, "consumidor_final": 5, "monotributo": 6}
+VENTANA_FECHA_DIAS = 10  # ARCA acepta para servicios una fecha de comprobante de hasta ±10 días
+
+
+class DatosFiscales(BaseModel):
+    """Lo que se envía al servicio fiscal. Se fija al PROPONER y forma parte de lo que se aprueba."""
+    tipo_cbte: int = 11                      # Factura C (monotributo)
+    punto_venta: int = 1
+    doc_tipo: int                            # 80 = CUIT, 99 = consumidor final sin identificar
+    doc_nro: str
+    condicion_iva_receptor: int              # 5 consumidor final, 6 monotributo, 1 responsable inscripto
+    fecha_cbte: str                          # AAAA-MM-DD
+    importe: float = Field(gt=0)
+
+
 class EmitirFacturaArgs(BaseModel):
     cliente_id: str
     concepto: str = Field(min_length=3, max_length=200)
     monto: float = Field(gt=0)
     cobro_id: str | None = None
     presupuesto_id: str | None = None
+    datos_fiscales: DatosFiscales | None = None   # lo completa el sistema al proponer (preparar_factura)
+
+
+def datos_fiscales_de(ctx, cliente_id: str, monto: float) -> DatosFiscales:
+    cli = ctx.db.one("SELECT * FROM clientes WHERE id=?", (cliente_id,))
+    if not cli:
+        raise PolicyError(f"cliente inexistente: {cliente_id}")
+    cuit = "".join(ch for ch in (cli.get("cuit") or "") if ch.isdigit())
+    return DatosFiscales(punto_venta=int(os.getenv("MORA_ARCA_PTO_VTA", "1") or 1),
+                         doc_tipo=80 if cuit else 99, doc_nro=cuit or "0",
+                         condicion_iva_receptor=CONDICION_IVA.get(cli.get("condicion_iva") or "consumidor_final", 5),
+                         fecha_cbte=ctx.hoy.isoformat(), importe=round(float(monto), 2))
+
+
+def preparar_factura(ctx, args: dict) -> dict:
+    """Al proponer: completa los datos fiscales desde la base (no los inventa el LLM)."""
+    a = EmitirFacturaArgs.model_validate({**args, "datos_fiscales": None})
+    return {**a.model_dump(exclude={"datos_fiscales"}),
+            "datos_fiscales": datos_fiscales_de(ctx, a.cliente_id, a.monto).model_dump()}
 
 
 def pre_emitir_factura(ctx, a: EmitirFacturaArgs) -> None:
-    """Regla de negocio re-validada al ejecutar: no facturar dos veces el mismo cobro ni de más."""
+    """Regla de negocio re-validada al ejecutar: no facturar dos veces el mismo cobro ni de más, y emitir
+    exactamente los datos fiscales aprobados (si cambiaron desde la propuesta, se bloquea)."""
     if not ctx.db.one("SELECT id FROM clientes WHERE id=?", (a.cliente_id,)):
         raise PolicyError(f"cliente inexistente: {a.cliente_id}")
     if a.cobro_id:
@@ -139,6 +175,18 @@ def pre_emitir_factura(ctx, a: EmitirFacturaArgs) -> None:
             raise PolicyError(f"el cobro {a.cobro_id} ya tiene factura {c['factura_numero']}")
         if a.monto > c["monto"] + 0.01:
             raise PolicyError(f"monto {a.monto} supera el cobro {c['monto']}")
+    if a.datos_fiscales is None:
+        raise PolicyError("la factura no tiene datos fiscales aprobados")
+    actuales = datos_fiscales_de(ctx, a.cliente_id, a.monto)
+    aprobados = a.datos_fiscales
+    distintos = [k for k in ("doc_tipo", "doc_nro", "condicion_iva_receptor", "importe", "tipo_cbte", "punto_venta")
+                 if getattr(actuales, k) != getattr(aprobados, k)]
+    if distintos:
+        raise PolicyError(f"los datos fiscales cambiaron desde la aprobación ({', '.join(distintos)}): "
+                          "pedí la factura de nuevo para aprobar los datos actuales")
+    if abs((ctx.hoy - date.fromisoformat(aprobados.fecha_cbte)).days) > VENTANA_FECHA_DIAS:
+        raise PolicyError(f"la fecha aprobada {aprobados.fecha_cbte} quedó fuera de la ventana de "
+                          f"±{VENTANA_FECHA_DIAS} días: pedí la factura de nuevo")
 
 
 def clave_fiscal(ctx, a: EmitirFacturaArgs) -> str:
@@ -148,7 +196,7 @@ def clave_fiscal(ctx, a: EmitirFacturaArgs) -> str:
 
 
 def emitir_factura(ctx, a: EmitirFacturaArgs) -> dict:
-    cli = ctx.db.one("SELECT * FROM clientes WHERE id=?", (a.cliente_id,))
+    """Envía SOLO los datos fiscales aprobados (la precondición ya verificó que siguen vigentes)."""
     key = clave_fiscal(ctx, a)
     previo = ctx.db.one("SELECT * FROM comprobantes_fiscales WHERE idempotency_key=?", (key,))
     comp = None
@@ -160,6 +208,9 @@ def emitir_factura(ctx, a: EmitirFacturaArgs) -> dict:
         except FacturacionError as exc:
             raise RuntimeError(f"facturación: no se pudo verificar la emisión anterior ({exc}); "
                                "no se vuelve a emitir hasta confirmarla") from exc
+        if comp is not None and comp.datos is not None and comp.datos != a.datos_fiscales.model_dump():
+            raise RuntimeError(f"facturación: el proveedor tiene el comprobante {comp.numero} con datos distintos "
+                               "de los aprobados; no se adopta ni se emite otro: verificalo a mano")
     ahora = datetime.now().isoformat()
     if comp is None:
         fila = {"idempotency_key": key, "proveedor": ctx.facturacion.name, "estado": "incierto", "numero": None,
@@ -170,7 +221,7 @@ def emitir_factura(ctx, a: EmitirFacturaArgs) -> dict:
         else:
             ctx.db.insert("comprobantes_fiscales", fila)
         try:
-            comp = ctx.facturacion.emitir(cuit_receptor=cli.get("cuit"), concepto=a.concepto, monto=a.monto,
+            comp = ctx.facturacion.emitir(datos=a.datos_fiscales.model_dump(), concepto=a.concepto,
                                           idempotency_key=key)
         except FacturacionRechazada as exc:
             ctx.db.execute("UPDATE comprobantes_fiscales SET estado='rechazado', error=?, actualizado=? "
