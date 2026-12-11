@@ -20,6 +20,7 @@ class UsageMeter:
     tokens_out: int = 0
     llamadas: int = 0
     modelos: set[str] = field(default_factory=set)
+    espera_cuota_s: float = 0.0   # tiempo dormido por el limitador MORA_GEMINI_RPM (no es latencia del sistema)
 
     def add(self, modelo: str, tokens_in: int, tokens_out: int) -> None:
         self.tokens_in += tokens_in or 0
@@ -35,6 +36,12 @@ def report_usage(modelo: str, tokens_in: int, tokens_out: int) -> None:
     m = _meter.get()
     if m is not None:
         m.add(modelo, tokens_in, tokens_out)
+
+
+def report_espera_cuota(segundos: float) -> None:
+    m = _meter.get()
+    if m is not None:
+        m.espera_cuota_s += segundos
 
 
 def costo_usd(settings: Settings, tokens_in: int, tokens_out: int) -> float:
@@ -57,7 +64,9 @@ def traced(nodo: str, settings: Settings):
             traza = {
                 "turno": update.get("turno", state.get("turno", 0)),
                 "nodo": nodo,
-                "latencia_ms": round((time.perf_counter() - t0) * 1000, 2),
+                # latencia del sistema: sin la espera artificial del limitador de cuota (se informa aparte)
+                "latencia_ms": round((time.perf_counter() - t0 - meter.espera_cuota_s) * 1000, 2),
+                "espera_cuota_ms": round(meter.espera_cuota_s * 1000, 2),
                 "llamadas_llm": meter.llamadas,
                 "tokens_in": meter.tokens_in,
                 "tokens_out": meter.tokens_out,

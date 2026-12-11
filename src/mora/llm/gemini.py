@@ -8,7 +8,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from ..tracing import report_usage
+from ..tracing import report_espera_cuota, report_usage
 from .base import LLMError
 
 T = TypeVar("T", bound=BaseModel)
@@ -39,12 +39,14 @@ class GeminiProvider:
             espera = GeminiProvider._ultima + 60.0 / rpm - time.monotonic()
             if espera > 0:
                 time.sleep(espera)
+                report_espera_cuota(espera)
             GeminiProvider._ultima = time.monotonic()
 
     def _llamar(self, types, system: str, prompt: str, schema):
-        """Reintento acotado (2) solo para errores transitorios. Una llamada al LLM no tiene efectos."""
+        """Reintento acotado (3, con espera 2/4/8 s) solo para errores transitorios (429/500/503).
+        Una llamada al LLM no tiene efectos, así que reintentarla es seguro."""
         espera = 2.0
-        for intento in range(3):
+        for intento in range(4):
             self._esperar_turno()
             try:
                 return self._client.models.generate_content(
@@ -55,7 +57,7 @@ class GeminiProvider:
                 )
             except Exception as exc:
                 code = getattr(exc, "code", None)
-                if code in self.TRANSITORIOS and intento < 2:
+                if code in self.TRANSITORIOS and intento < 3:
                     time.sleep(espera)
                     espera *= 2
                     continue
