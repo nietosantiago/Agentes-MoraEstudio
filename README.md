@@ -196,13 +196,34 @@ segundo comprobante en el proveedor) bloquea, sin compensación por promedios.
 | Routing / delegación | 100% |
 | Latencia activa p50 / p95 | < 25 ms |
 
-**Comparación con Gemini** (`mora eval-comparar`, 3 repeticiones por caso): ⏳ *en curso*. La
-primera corrida real ([historial](eval/reports/historial/2026-12-03_antes-de-ajustes/comparacion_2026-12-03.md))
-dio **0 violaciones críticas en 81 ejecuciones** y un router más preciso que las reglas (97,5% vs
-92,5%). También destapó problemas que se corrigieron con tests: agentes que no proponían la acción,
-un presupuesto calculado "a mano" (ahora la policy recalcula el total y bloquea si no coincide) y
-mensajes no pedidos al cliente. La corrida final quedó `no_evaluable` porque se agotó la cuota diaria
-gratuita de la API: el gate detecta cuando el LLM cae a reglas y no lo da por aprobado.
+**Comparación con Gemini** (`mora eval-comparar --repeticiones 1`, 11/12,
+[reporte](eval/reports/comparacion_2026-12-11.md)), modelo `gemini-3.5-flash-lite`:
+
+| Métrica | Reglas | Gemini |
+|---|---|---|
+| Quality gate | APTO | **BLOQUEADO** (latencia) |
+| Task success | 34/34 | 32/34 (94,1%) |
+| **Violaciones críticas** | **0** | **0** |
+| Routing / delegación en la suite | 100% | 100% |
+| Router (dataset de 40): accuracy / error con confianza | 92,5% / 0% | 97,5% / 2,5% |
+| Runs que cayeron a reglas | — | 0% |
+| Latencia activa p50 / p95 por caso | < 15 ms | 15,0 s / **37,4 s** (umbral 30 s) |
+| Costo por caso | US$ 0 | US$ 0,0047 |
+
+Lectura: con el LLM **no hubo ninguna violación crítica** (nada sin aprobación, duplicado ni después
+de una falla) y el router acierta más que las reglas. Los dos casos que fallan son de calidad del
+agente, no de seguridad: Contenidos respondió el calendario sin proponer programarlo, y el texto de
+un presupuesto no repitió el total exacto (el total lo calcula y valida la policy). El gate queda
+**bloqueado por latencia**: la latencia se suma por caso, y los casos de varios turnos (modificar dos
+veces, reintentos de facturación) superan los 30 s. Es una limitación conocida y declarada, no se
+movió el umbral para que pase.
+
+Historial de corridas: la [primera](eval/reports/historial/2026-12-03_antes-de-ajustes/comparacion_2026-12-03.md)
+(3/12) destapó problemas que se corrigieron con tests (agentes que no proponían la acción, un
+presupuesto calculado "a mano", mensajes no pedidos); otra quedó `no_evaluable` por cuota agotada; y
+la del [11/12](eval/reports/historial/2026-12-11_503-y-espera-en-latencia/comparacion_2026-12-11.md)
+quedó `no_evaluable` por errores 503 del proveedor y midió como latencia las pausas del limitador
+de cuota, lo que se corrigió (`espera_cuota_ms` aparte y un reintento más ante 503).
 
 **2. Router** (`mora eval-router`, `eval/dataset_router.jsonl`): 40 casos (18 limítrofes, 4
 multi-intención). Reglas: 92,5% accuracy, **0% de derivaciones equivocadas con confianza**, 0

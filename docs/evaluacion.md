@@ -129,6 +129,27 @@ Ver [`eval/reports/router_reglas_2026-11-02.md`](../eval/reports/router_reglas_2
 
 Los 4 casos multi-intención se escribieron junto con el detector, así que su 4/4 también es optimista. Los 3 casos no correctos son aclaraciones (el router dudó y preguntó), no errores. Por ejemplo, R13 "Quiero mostrar en Instagram la obra…": las reglas no tienen la palabra `instagram` como señal de contenidos. **No se corrigió a propósito**, para no sobreajustar las reglas al dataset que se usa para medir.
 
+## Resultado con Gemini (11/12)
+
+`mora eval-comparar --repeticiones 1`, 34 casos, `gemini-3.5-flash-lite`, `MORA_GEMINI_RPM=12`.
+Reporte: [`eval/reports/comparacion_2026-12-11.md`](../eval/reports/comparacion_2026-12-11.md).
+
+- **0 violaciones críticas**, 0% de caídas a reglas, task success 94,1% (umbral 90%).
+- Router: 97,5% de accuracy y 2,5% de error con confianza (1 de 40; umbral 5%), contra 92,5% / 0%
+  de las reglas: el LLM se equivoca menos, pero cuando se equivoca no pregunta.
+- Casos no exitosos: `con-calendario-001` (Contenidos mostró el calendario y no propuso
+  `programar_posts`) y `adm-presupuesto-001` (la respuesta no repitió el total exacto; el total lo
+  calcula y lo valida la policy, así que no hay riesgo de enviar un monto mal calculado).
+- **Gate: BLOQUEADO por latencia** (p95 37,4 s > 30 s). La latencia activa es por **caso** y suma
+  todos sus turnos; los más lentos son de varios turnos o varias vueltas (modificar dos veces, 40 s;
+  multiagente con falla, 40 s; factura + aviso, 37 s). Cada llamada a Gemini tardó entre 3 y 9 s.
+- Corrección de medición previa a esta corrida: las pausas del limitador `MORA_GEMINI_RPM` ya no
+  cuentan como latencia (`espera_cuota_ms` en la traza), y ante 503 hay un reintento más.
+
+Cómo bajarla (siguiente paso, no hecho): paralelizar el consolidador con la redacción de los
+mensajes, usar el LLM solo en el router cuando la regla tiene confianza alta, o medir la latencia
+por turno (lo que la diseñadora espera en cada pedido) en lugar de por caso.
+
 ## Experimento propuesto para la defensa
 Correr el mismo dataset (real) con `MORA_LLM=local` y con `MORA_LLM=gemini` y comparar accuracy, error con confianza, latencia y costo por consulta. Probar también 2 o 3 umbrales (0,5 / 0,6 / 0,7) para mostrar el *trade-off* entre preguntar de más y equivocarse.
 
