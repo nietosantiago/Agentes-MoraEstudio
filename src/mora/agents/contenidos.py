@@ -48,7 +48,10 @@ class AgenteContenidos(AgenteBase):
     frontera = ("Regla: antes de proponer posts consultá SIEMPRE `pilares_contenido` y `obras_publicables`. "
                 "Tu dominio son las REDES: calendario editorial, ideas y borradores de posts con copy, hashtags y "
                 "un brief visual en texto para la diseñadora gráfica. No generás imágenes. Solo mostrás obras "
-                "con permiso de publicación.")
+                "con permiso de publicación. "
+                "Si te piden ARMAR, PLANIFICAR o PROGRAMAR un calendario o posts, proponé la operación "
+                "`programar_posts` con los borradores completos (va a la aprobación de la diseñadora, así que no "
+                "se publica nada sin su OK). Solo respondé sin proponer cuando te preguntan qué hay programado.")
 
     def _slots(self, desde: date, hasta: date, ocupadas: set[str], dias_pub: list[int]) -> list[date]:
         out, d = [], desde

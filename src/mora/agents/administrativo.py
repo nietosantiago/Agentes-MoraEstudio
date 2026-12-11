@@ -44,7 +44,8 @@ class AgenteAdministrativo(AgenteBase):
                 "NO cambiás fechas ni hitos de obra (eso es del agente de proyectos). Los precios salen SOLO de "
                 "la tabla de servicios; nunca ofrecés descuentos. "
                 "Reglas: (1) para cualquier presupuesto usá SIEMPRE `calcular_presupuesto` y copiá sus montos "
-                "exactos; nunca calcules a mano. (2) Antes de proponer `emitir_factura`, revisá con "
+                "exactos; nunca calcules a mano, y en tu respuesta mencioná el total con el mismo formato que "
+                "devuelve la tool. (2) Antes de proponer `emitir_factura`, revisá con "
                 "`cobros_pendientes` que el cobro no tenga `factura_numero`; si ya está facturado, informalo y no "
                 "propongas otra factura. (3) Usá el `cobro_id` y el monto del cobro pendiente.")
 
