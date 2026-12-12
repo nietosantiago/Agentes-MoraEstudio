@@ -110,6 +110,34 @@ def _eval(a) -> int:
     return codigo[cand.gate.decision]
 
 
+def _arca_check() -> int:
+    """Comprueba la configuración de ARCA paso a paso. No emite comprobantes."""
+    from .db import Database
+    from .deps import proveedor_facturacion
+
+    s = load_settings()
+    if s.facturacion != "arca":
+        print("MORA_FACTURACION no es 'arca' en tu .env: la app usa la facturación simulada.")
+        return 1
+    print(f"Ambiente: {s.arca_ambiente} | CUIT emisor: {s.arca_cuit[:2]}*******{s.arca_cuit[-2:]} | "
+          f"punto de venta: {s.arca_pto_vta}")
+    db = Database(s)
+    db.init_schema()
+    try:
+        prov = proveedor_facturacion(s, db)
+        print("1/3 Certificado y clave: OK (la clave corresponde al certificado)")
+        r = prov.chequear()
+    except Exception as exc:  # noqa: BLE001 - diagnóstico para la persona, con el mensaje tal cual
+        print(f"ERROR: {type(exc).__name__}: {exc}")
+        return 1
+    print(f"2/3 Servidores de ARCA: {r['servidores']}")
+    print(f"    Ticket de acceso vigente hasta {r['ticket_vence']}")
+    print(f"3/3 Último comprobante C del punto de venta {r['punto_venta']}: {r['ultimo_comprobante_c']} "
+          f"(el próximo será el {r['ultimo_comprobante_c'] + 1})")
+    print("Listo: la conexión con ARCA funciona. No se emitió nada.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="mora")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -129,6 +157,7 @@ def main(argv: list[str] | None = None) -> None:
         if nombre == "eval-e2e":
             p.add_argument("--variante", choices=["local", "gemini"], default=None)
     sub.add_parser("reset-db")
+    sub.add_parser("arca-check", help="verifica certificado, ticket y conexión con ARCA sin emitir nada")
     a = ap.parse_args(argv)
 
     if a.cmd == "serve":
@@ -148,6 +177,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"\nGuardado: {pm} y {pj}")
     elif a.cmd in ("eval-e2e", "eval-comparar"):
         raise SystemExit(_eval(a))
+    elif a.cmd == "arca-check":
+        raise SystemExit(_arca_check())
     elif a.cmd == "reset-db":
         from .db import Database
 

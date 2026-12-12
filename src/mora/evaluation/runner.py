@@ -116,7 +116,7 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
     tmp = Path(tempfile.mkdtemp(prefix=f"eval-{caso.id}-"))
     try:
         s = replace(base, runtime_dir=tmp, database_url="", hoy=caso.fixture.hoy,
-                    llm="gemini" if llm is not None else "local")
+                    llm="gemini" if llm is not None else "local", facturacion="mock")
         deps = Deps.build(s, llm=llm)
         if llm is None:
             deps.llm = None  # modo local explícito aunque el entorno tenga MORA_LLM=gemini

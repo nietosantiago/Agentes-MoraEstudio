@@ -16,7 +16,7 @@ HOY = date(2026, 11, 2)  # lunes
 
 @pytest.fixture
 def settings(tmp_path: Path):
-    return load_settings(hoy=HOY, runtime_dir=tmp_path / "runtime", llm="local", database_url="")
+    return load_settings(hoy=HOY, runtime_dir=tmp_path / "runtime", llm="local", database_url="", facturacion="mock")
 
 
 @pytest.fixture

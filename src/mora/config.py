@@ -25,6 +25,13 @@ class Settings:
     runtime_dir: Path = ROOT / "data" / "runtime"
     seed_dir: Path = ROOT / "data" / "seed"
     skills_dir: Path = ROOT / "skills"
+    # Facturación: "mock" (simulada) | "arca" (homologación real; rutas a archivos locales, nunca contenidos)
+    facturacion: str = "mock"
+    arca_ambiente: str = "homologacion"
+    arca_cuit: str = ""
+    arca_cert: str = ""
+    arca_key: str = ""
+    arca_pto_vta: int = 1
 
     @property
     def es_postgres(self) -> bool:
@@ -49,6 +56,12 @@ def load_settings(**overrides) -> Settings:
         database_url=os.getenv("MORA_DATABASE_URL", ""),
         hoy=date.fromisoformat(hoy) if hoy else date.today(),
         runtime_dir=Path(runtime) if Path(runtime).is_absolute() else ROOT / runtime,
+        facturacion=os.getenv("MORA_FACTURACION", "mock").strip().lower() or "mock",
+        arca_ambiente=os.getenv("MORA_ARCA_AMBIENTE", "homologacion").strip().lower(),
+        arca_cuit="".join(c for c in os.getenv("MORA_ARCA_CUIT", "") if c.isdigit()),
+        arca_cert=os.getenv("MORA_ARCA_CERT", "").strip().strip('"'),
+        arca_key=os.getenv("MORA_ARCA_KEY", "").strip().strip('"'),
+        arca_pto_vta=int(os.getenv("MORA_ARCA_PTO_VTA", "1") or 1),
     )
     values.update(overrides)
     return Settings(**values)

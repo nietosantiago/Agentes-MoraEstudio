@@ -31,6 +31,13 @@ consola lo indica.
    adopta el comprobante y se pide verificar (R5). **Implementado con el mock**; con ARCA falta mapear
    la respuesta de `FECompConsultar` a esos mismos campos.
 
+**Estado (12/12):** adaptador implementado en `src/mora/integrations/arca/` (WSAA, WSFEv1,
+`ArcaFacturacion`) con `mora arca-check` y 10 tests contra un ARCA simulado (`tests/test_arca.py`):
+emisión con los datos aprobados, firma CMS, caché y renovación del ticket, rechazo, timeout antes y
+después de emitir, recuperación sin duplicar y datos distintos no adoptados. Certificado de
+homologación y autorización a `wsfe` obtenidos. **Falta la prueba real en la PC del autor** (este
+contenedor no llega a los hosts de ARCA). La evaluación y los tests usan siempre el simulador.
+
 ## Technical Context
 
 **Language/Version**: Python 3.11–3.14.

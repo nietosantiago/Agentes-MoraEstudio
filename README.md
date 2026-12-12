@@ -249,7 +249,7 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
-- La **facturación** usa un mock con la misma interfaz que una API real (comprobantes marcados `MOCK`, sin validez fiscal). Los envíos de mensajes, la publicación de posts y el calendario se registran en la base, no salen a WhatsApp, Instagram ni Google Calendar.
+- La **facturación** usa por defecto un simulador con la misma interfaz (comprobantes marcados `MOCK`, sin validez fiscal). Con `MORA_FACTURACION=arca` emite Factura C en la **homologación de ARCA** (ambiente de prueba, sin validez fiscal): ver [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) y `mora arca-check`. Producción queda fuera de alcance. Los envíos de mensajes, la publicación de posts y el calendario se registran en la base, no salen a WhatsApp, Instagram ni Google Calendar.
 - El modo **local** decide con reglas; la decisión agéntica con LLM requiere `MORA_LLM=gemini`.
 - **Fuera de alcance**: generación de imágenes (contenidos entrega un *brief* en texto), WhatsApp como canal, RAG, multiusuario y autenticación.
 - `docker compose` está escrito pero no se pudo probar en el entorno de desarrollo.
