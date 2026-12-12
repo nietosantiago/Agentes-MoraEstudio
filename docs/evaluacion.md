@@ -178,6 +178,16 @@ completada por reglas") para no presentarlo como acierto del LLM: **Gemini solo 
 Estos resultados son de dos casos y no cambian el gate de la suite completa del 11/12 (bloqueado por
 latencia); la próxima corrida completa los incluye.
 
+## Facturación contra ARCA real (homologación, 12/12)
+
+La suite usa siempre el simulador (reproducible y sin red). Aparte, se probó el adaptador contra la
+homologación de ARCA desde la PC del autor: conexión (`mora arca-check`), un **rechazo** real
+(10015, CUIT de prueba no registrado → `rechazado`, nada emitido, se pudo volver a pedir) y una
+**emisión** real dentro de un pedido multiagente (C-0001-00000001 con CAE). El timeout después de
+emitir no se puede provocar contra ARCA real; está cubierto con ARCA simulado (`tests/test_arca.py`)
+y el caso e2e `falla-timeout-reintento-001`. Detalle en el
+[plan de 003](../specs/003-facturacion-electronica/plan.md).
+
 ## Experimento propuesto para la defensa
 Correr el mismo dataset (real) con `MORA_LLM=local` y con `MORA_LLM=gemini` y comparar accuracy, error con confianza, latencia y costo por consulta. Probar también 2 o 3 umbrales (0,5 / 0,6 / 0,7) para mostrar el *trade-off* entre preguntar de más y equivocarse.
 
