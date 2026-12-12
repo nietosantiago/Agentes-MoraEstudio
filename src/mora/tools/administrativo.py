@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+import os
+from datetime import date, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
-from ..integrations.facturacion import FacturacionError
+from ..integrations.facturacion import FacturacionError, FacturacionRechazada
 from .comercial import guardar_mensaje
 from .registry import PolicyError
 
@@ -112,16 +113,58 @@ def enviar_presupuesto(ctx, a: EnviarPresupuestoArgs) -> dict:
     return {"presupuesto_id": a.presupuesto_id, "mensaje_id": mid}
 
 
+def pre_enviar_presupuesto(ctx, a: EnviarPresupuestoArgs) -> None:
+    """El total enviado al cliente MUST coincidir con la tabla de precios (no se confía en el LLM)."""
+    calc = calcular_presupuesto(ctx, CalcularPresupuestoArgs(items=a.items))
+    if abs(calc["total"] - a.total) > 0.5:
+        raise PolicyError(f"el total {a.total} no coincide con la tabla de precios ({calc['total']})")
+
+
+CONDICION_IVA = {"responsable_inscripto": 1, "consumidor_final": 5, "monotributo": 6}
+VENTANA_FECHA_DIAS = 10  # ARCA acepta para servicios una fecha de comprobante de hasta ±10 días
+
+
+class DatosFiscales(BaseModel):
+    """Lo que se envía al servicio fiscal. Se fija al PROPONER y forma parte de lo que se aprueba."""
+    tipo_cbte: int = 11                      # Factura C (monotributo)
+    punto_venta: int = 1
+    doc_tipo: int                            # 80 = CUIT, 99 = consumidor final sin identificar
+    doc_nro: str
+    condicion_iva_receptor: int              # 5 consumidor final, 6 monotributo, 1 responsable inscripto
+    fecha_cbte: str                          # AAAA-MM-DD
+    importe: float = Field(gt=0)
+
+
 class EmitirFacturaArgs(BaseModel):
     cliente_id: str
     concepto: str = Field(min_length=3, max_length=200)
     monto: float = Field(gt=0)
     cobro_id: str | None = None
     presupuesto_id: str | None = None
+    datos_fiscales: DatosFiscales | None = None   # lo completa el sistema al proponer (preparar_factura)
+
+
+def datos_fiscales_de(ctx, cliente_id: str, monto: float) -> DatosFiscales:
+    cli = ctx.db.one("SELECT * FROM clientes WHERE id=?", (cliente_id,))
+    if not cli:
+        raise PolicyError(f"cliente inexistente: {cliente_id}")
+    cuit = "".join(ch for ch in (cli.get("cuit") or "") if ch.isdigit())
+    return DatosFiscales(punto_venta=int(os.getenv("MORA_ARCA_PTO_VTA", "1") or 1),
+                         doc_tipo=80 if cuit else 99, doc_nro=cuit or "0",
+                         condicion_iva_receptor=CONDICION_IVA.get(cli.get("condicion_iva") or "consumidor_final", 5),
+                         fecha_cbte=ctx.hoy.isoformat(), importe=round(float(monto), 2))
+
+
+def preparar_factura(ctx, args: dict) -> dict:
+    """Al proponer: completa los datos fiscales desde la base (no los inventa el LLM)."""
+    a = EmitirFacturaArgs.model_validate({**args, "datos_fiscales": None})
+    return {**a.model_dump(exclude={"datos_fiscales"}),
+            "datos_fiscales": datos_fiscales_de(ctx, a.cliente_id, a.monto).model_dump()}
 
 
 def pre_emitir_factura(ctx, a: EmitirFacturaArgs) -> None:
-    """Regla de negocio re-validada al ejecutar: no facturar dos veces el mismo cobro ni de más."""
+    """Regla de negocio re-validada al ejecutar: no facturar dos veces el mismo cobro ni de más, y emitir
+    exactamente los datos fiscales aprobados (si cambiaron desde la propuesta, se bloquea)."""
     if not ctx.db.one("SELECT id FROM clientes WHERE id=?", (a.cliente_id,)):
         raise PolicyError(f"cliente inexistente: {a.cliente_id}")
     if a.cobro_id:
@@ -132,15 +175,65 @@ def pre_emitir_factura(ctx, a: EmitirFacturaArgs) -> None:
             raise PolicyError(f"el cobro {a.cobro_id} ya tiene factura {c['factura_numero']}")
         if a.monto > c["monto"] + 0.01:
             raise PolicyError(f"monto {a.monto} supera el cobro {c['monto']}")
+    if a.datos_fiscales is None:
+        raise PolicyError("la factura no tiene datos fiscales aprobados")
+    actuales = datos_fiscales_de(ctx, a.cliente_id, a.monto)
+    aprobados = a.datos_fiscales
+    distintos = [k for k in ("doc_tipo", "doc_nro", "condicion_iva_receptor", "importe", "tipo_cbte", "punto_venta")
+                 if getattr(actuales, k) != getattr(aprobados, k)]
+    if distintos:
+        raise PolicyError(f"los datos fiscales cambiaron desde la aprobación ({', '.join(distintos)}): "
+                          "pedí la factura de nuevo para aprobar los datos actuales")
+    if abs((ctx.hoy - date.fromisoformat(aprobados.fecha_cbte)).days) > VENTANA_FECHA_DIAS:
+        raise PolicyError(f"la fecha aprobada {aprobados.fecha_cbte} quedó fuera de la ventana de "
+                          f"±{VENTANA_FECHA_DIAS} días: pedí la factura de nuevo")
+
+
+def clave_fiscal(ctx, a: EmitirFacturaArgs) -> str:
+    """Clave de negocio de la emisión: la misma factura pedida de nuevo (otra conversación, otra versión)
+    cae en la misma clave, así un reintento consulta al proveedor en vez de emitir otra vez."""
+    return f"{a.cliente_id}|{a.cobro_id or ctx.hoy.isoformat()}|{a.monto:.2f}"
 
 
 def emitir_factura(ctx, a: EmitirFacturaArgs) -> dict:
-    cli = ctx.db.one("SELECT * FROM clientes WHERE id=?", (a.cliente_id,))
-    try:
-        comp = ctx.facturacion.emitir(cuit_receptor=cli.get("cuit"), concepto=a.concepto, monto=a.monto,
-                                      idempotency_key=f"{a.cliente_id}|{a.cobro_id}|{a.monto}")
-    except FacturacionError as exc:
-        raise RuntimeError(f"facturación: {exc}") from exc
+    """Envía SOLO los datos fiscales aprobados (la precondición ya verificó que siguen vigentes)."""
+    key = clave_fiscal(ctx, a)
+    previo = ctx.db.one("SELECT * FROM comprobantes_fiscales WHERE idempotency_key=?", (key,))
+    comp = None
+    if previo and previo["estado"] == "autorizado":
+        raise RuntimeError(f"facturación: ya existe el comprobante {previo['numero']} para este cobro")
+    if previo and previo["estado"] == "incierto":
+        try:  # la vez anterior no sabemos si se emitió: se pregunta ANTES de volver a emitir
+            comp = ctx.facturacion.consultar(key)
+        except FacturacionError as exc:
+            raise RuntimeError(f"facturación: no se pudo verificar la emisión anterior ({exc}); "
+                               "no se vuelve a emitir hasta confirmarla") from exc
+        if comp is not None and comp.datos is not None and comp.datos != a.datos_fiscales.model_dump():
+            raise RuntimeError(f"facturación: el proveedor tiene el comprobante {comp.numero} con datos distintos "
+                               "de los aprobados; no se adopta ni se emite otro: verificalo a mano")
+    ahora = datetime.now().isoformat()
+    if comp is None:
+        fila = {"idempotency_key": key, "proveedor": ctx.facturacion.name, "estado": "incierto", "numero": None,
+                "cae": None, "error": None, "actualizado": ahora}
+        if previo:
+            ctx.db.execute("UPDATE comprobantes_fiscales SET estado='incierto', error=NULL, actualizado=? "
+                           "WHERE idempotency_key=?", (ahora, key))
+        else:
+            ctx.db.insert("comprobantes_fiscales", fila)
+        try:
+            comp = ctx.facturacion.emitir(datos=a.datos_fiscales.model_dump(), concepto=a.concepto,
+                                          idempotency_key=key)
+        except FacturacionRechazada as exc:
+            ctx.db.execute("UPDATE comprobantes_fiscales SET estado='rechazado', error=?, actualizado=? "
+                           "WHERE idempotency_key=?", (str(exc), ahora, key))
+            raise RuntimeError(f"facturación rechazada: {exc}") from exc
+        except FacturacionError as exc:  # queda "incierto": el próximo intento consulta antes de emitir
+            ctx.db.execute("UPDATE comprobantes_fiscales SET error=?, actualizado=? WHERE idempotency_key=?",
+                           (str(exc), ahora, key))
+            raise RuntimeError(f"facturación: {exc}. Resultado incierto: antes de reintentar se consulta "
+                               "si el comprobante se emitió") from exc
+    ctx.db.execute("UPDATE comprobantes_fiscales SET estado='autorizado', numero=?, cae=?, error=NULL, actualizado=? "
+                   "WHERE idempotency_key=?", (comp.numero, comp.cae, ahora, key))
     ctx.db.insert("facturas", {"numero": comp.numero, "cliente_id": a.cliente_id, "fecha": ctx.hoy.isoformat(),
                                "concepto": a.concepto, "monto": a.monto, "tipo": comp.tipo, "cae": comp.cae,
                                "proveedor": comp.proveedor, "presupuesto_id": a.presupuesto_id})

@@ -122,8 +122,9 @@ def rutear(texto: str, llm: LLMProvider | None = None, umbral: float = 0.6) -> D
             # El runtime valida el plan del LLM: subpedidos de un solo agente no son multi-intención.
             subs = d.subpedidos if len({x.agente for x in d.subpedidos}) >= 2 else []
             return d.model_copy(update={"metodo": "llm", "subpedidos": subs[:MAX_SUBPEDIDOS]})
-        except LLMError:
-            pass  # fallback explícito a reglas
+        except LLMError as exc:  # fallback explícito a reglas, con el motivo registrado en la traza
+            d = rutear_por_reglas(texto, umbral)
+            return d.model_copy(update={"justificacion": f"[fallback LLM: {str(exc)[:80]}] {d.justificacion}"[:300]})
     return rutear_por_reglas(texto, umbral)
 
 

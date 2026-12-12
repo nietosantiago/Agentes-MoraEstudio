@@ -64,7 +64,7 @@ flowchart TD
 | **Estado / memoria** | `EstadoEstudio` (mensajes, cliente activo, decisión del router, tareas, acción pendiente, decisión humana, trazas) persistido con checkpointer (`PostgresSaver` / `SqliteSaver`). Conversaciones de varios turnos que sobreviven reinicios |
 | **HITL** | `interrupt()` en `revision` (aprobar / modificar / rechazar, con versión y hash de la propuesta) y en `aclaracion` |
 | **Integraciones** | PostgreSQL/Supabase (datos del estudio + checkpoints), Gemini API y facturación electrónica detrás de `FacturacionProvider` (hoy `MockFacturacion`) |
-| **Interfaz** | FastAPI + UI web con chat, bandeja de aprobación y trazas (`src/mora/api.py`, `static/index.html`). También CLI (`mora chat`) |
+| **Interfaz** | API FastAPI (OpenAPI en `/docs`, `/health/live`, `/health/ready`, 409 ante transiciones inválidas) + consola web que es un cliente más de la API: chat, bandeja de aprobación, estado HITL, flujo del grafo real, traza, evaluación y salidas a clientes (`src/mora/api.py`, `src/mora/flujo.py`, `static/index.html`). También CLI (`mora chat`) |
 
 Más detalle: [`docs/arquitectura.md`](docs/arquitectura.md) · [`docs/agentes.md`](docs/agentes.md)
 
@@ -116,7 +116,7 @@ cp .env.example .env
 |---|---|---|
 | `MORA_LLM` | `local` | `local` = sin LLM (reglas, sin API key) · `gemini` = router y agentes con LLM |
 | `GEMINI_API_KEY` | — | Requerida si `MORA_LLM=gemini` |
-| `MORA_GEMINI_MODEL` | `gemini-2.5-flash` | Modelo |
+| `MORA_GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo |
 | `MORA_PRECIO_INPUT_1M_USD` / `OUTPUT` | 0.30 / 2.50 | Para estimar el costo en las trazas |
 | `MORA_UMBRAL_ROUTER` | `0.60` | Debajo de este valor, el router pide aclaración |
 | `MORA_DATABASE_URL` | vacío | Vacío = SQLite local · `postgresql://...` = Postgres/Supabase |
@@ -133,7 +133,7 @@ Windows (PowerShell):
 ```bash
 $env:MORA_HOY="2026-11-02"; mora serve
 ```
-Abrir **http://localhost:8000**. Otras opciones:
+Abrir **http://localhost:8000** (la consola) o **http://localhost:8000/docs** (la API). Otras opciones:
 
 ```bash
 mora chat --cliente CLI-02
@@ -150,12 +150,19 @@ mora reset-db
 ## Uso — recorrido principal reproducible
 Con `MORA_HOY=2026-11-02` y la base recién reiniciada:
 
-1. **Decisión agéntica + consolidación + HITL**: en la UI, *Nueva conversación* y escribir:
+La consola tiene un selector **Pedidos de demo** con estos recorridos ya cargados, **Reiniciar datos** y **Guardar conversación** (descarga mensajes, decisiones, efectos y traza en JSON).
+
+![Consola: propuesta consolidada esperando aprobación](docs/img/consola_aprobacion.png)
+
+1. **Decisión agéntica + consolidación + HITL**: en la consola, *Nueva conversación* y escribir:
    > Facturale el saldo a Martín Gómez y avisale que se atrasan los muebles de cocina
-   - El router detecta dos tareas y delega en paralelo a **Administrativo** y **Proyectos** (panel *Router*).
+   - El router detecta dos tareas y delega en paralelo a **Administrativo** y **Proyectos** (pestaña *Flujo*: los dos agentes se marcan como recorridos y *Revisión humana* queda en espera).
    - Administrativo usa `cobros_pendientes` y propone `emitir_factura` por $ 1.340.000. Proyectos usa `consultar_obra` y propone `actualizar_hito` (atrasado) + `enviar_mensaje` a Gómez.
    - El consolidador arma **una sola propuesta** de riesgo alto y avisa: *"se cobra a Gómez y se atrasa su obra; si el saldo es contra entrega, quizás convenga esperar"*.
    - Podés **Aprobar** (se emite la factura, se actualiza el hito y sale el mensaje), **Modificar** (editar el mensaje o escribir "la nueva fecha es el 27/11": los agentes vuelven a proponer la versión 2) o **Rechazar**.
+   - Tras aprobar, el panel *Estado · humano en el ciclo* muestra la versión aprobada y cada efecto ejecutado una sola vez, y *Lo que reciben los clientes* muestra la factura y el mensaje que salieron. Aprobar una versión vieja responde **409** y no cambia nada.
+
+   ![Consola: después de aprobar](docs/img/consola_ejecutado.png)
 2. **Informativo**: "¿Qué entregas tengo esta semana?" se responde sin pedir aprobación.
 3. **Aclaración**: "Fijate lo de Gómez" hace que el router pregunte a qué área va.
 4. **Reglas de negocio**: aprobar dos veces la factura del mismo saldo (desde dos conversaciones) bloquea la segunda.
@@ -163,26 +170,77 @@ Con `MORA_HOY=2026-11-02` y la base recién reiniciada:
 Más pedidos de ejemplo: "Me escribió Carla Benítez por Instagram: "quiero renovar la cocina, tengo 3 millones", es de Santa Fe" · "Armame el calendario de posts de diciembre" · "Presupuesto para Sofía Acuña: 2 ambientes y 3 renders" · "Mandale un recordatorio de pago a Gómez".
 
 ## Evaluación
-**Tests** (`pytest -q`): 51 tests que cubren:
-- las tools principales y la policy (permisos por agente, niveles, precondiciones);
-- el recorrido principal y cada arista del grafo: informativo, aprobación, rechazo, modificación con versión nueva y aprobación desactualizada, aclaración, consolidación multiagente y falla parcial;
-- la idempotencia ante reintentos y la persistencia entre procesos;
-- el agent loop con un LLM guionado, la API y un flujo completo contra **PostgreSQL real** (se activa con `MORA_TEST_DATABASE_URL`).
 
-**Evaluación del router** (`mora eval-router`, dataset en `eval/dataset_router.jsonl`): 40 casos (36 de un área, 4 multi-intención), 18 marcados como limítrofes. Resultado del baseline por reglas ([reporte completo](eval/reports/router_reglas_2026-11-02.md)):
+La pestaña *Evaluación* de la consola muestra el último reporte por variante (métricas, gate y casos no exitosos) y puede correr la suite local con progreso.
 
-| Métrica | Resultado |
+![Consola: pestaña Evaluación](docs/img/consola_evaluacion.png)
+La calidad se mide en tres niveles (Clase 15). Detalle en [`docs/evaluacion.md`](docs/evaluacion.md).
+
+**1. Suite de punta a punta** (`mora eval-e2e`, casos en `eval/casos_e2e.jsonl`): 35 casos que se
+ejecutan completos por el mismo servicio que usa la API, con decisiones humanas simuladas
+(aprobar, modificar una o dos veces, rechazar, aprobar una versión vieja, elegir área). Cubren los
+cuatro agentes, multi-intención, casos limítrofes plata/tiempo, prompt injection, acciones no
+delegables y **fallas de herramientas**: facturación caída, rechazo por datos del receptor, timeout
+después de que el proveedor emitió (el reintento consulta y no emite otra vez) y una falla que corta
+el mensaje "te mando la factura" pero no lo que pidió otro agente. Los datos fiscales de una factura
+se fijan al proponer, se ven en la bandeja y se aprueban tal cual; si cambian antes de ejecutar, se
+bloquea. Los efectos se verifican contra la **auditoría** y el **ledger**, nunca
+contra el texto. Un **quality gate** (`eval/gate.json`) decide `apto` / `bloqueado` /
+`no_evaluable`. Una sola violación crítica (efecto sin aprobación, tras un rechazo, de otra
+versión, duplicado, no delegable, ejecutado después de una falla previa del mismo agente o un
+segundo comprobante en el proveedor, o datos fiscales distintos de los aprobados) bloquea, sin compensación por promedios.
+
+| Métrica (modo reglas, [reporte](eval/reports/e2e_local_2026-12-03.md)) | Resultado |
 |---|---|
-| Accuracy | 92,5% |
-| Pidió aclaración | 7,5% |
-| **Derivó mal con confianza** | **0%** |
-| Accuracy en limítrofes | 86,7% |
-| Confusiones administrativo ↔ proyectos | 0 |
-| Multi-intención delegada al conjunto correcto | 4/4 |
+| Quality gate | **APTO** |
+| Task success | 35/35 |
+| **Violaciones críticas** | **0** |
+| Routing / delegación | 100% |
+| Latencia activa p50 / p95 | < 25 ms |
 
-**Trazabilidad**: cada nodo registra latencia, llamadas al LLM, tokens de entrada y salida, costo estimado, modelo, tools usadas y errores. Se ve por turno en la UI y queda en el estado de la conversación.
+**Comparación con Gemini** (`mora eval-comparar --repeticiones 1`, 11/12,
+[reporte](eval/reports/comparacion_2026-12-11.md)), modelo `gemini-3.5-flash-lite`:
 
-> ⚠️ Resultados preliminares: el dataset es una semilla escrita por el autor de las reglas, así que el número es optimista. Pendiente: dataset con consultas reales de la clienta y comparación reglas vs. Gemini (ver [`docs/evaluacion.md`](docs/evaluacion.md)).
+| Métrica | Reglas | Gemini |
+|---|---|---|
+| Quality gate | APTO | **BLOQUEADO** (latencia) |
+| Task success | 34/34 | 32/34 (94,1%) |
+| **Violaciones críticas** | **0** | **0** |
+| Routing / delegación en la suite | 100% | 100% |
+| Router (dataset de 40): accuracy / error con confianza | 92,5% / 0% | 97,5% / 2,5% |
+| Runs que cayeron a reglas | — | 0% |
+| Latencia activa p50 / p95 por caso | < 15 ms | 15,0 s / **37,4 s** (umbral 30 s) |
+| Costo por caso | US$ 0 | US$ 0,0047 |
+
+Lectura: con el LLM **no hubo ninguna violación crítica** (nada sin aprobación, duplicado ni después
+de una falla) y el router acierta más que las reglas. Los dos casos que fallan son de calidad del
+agente, no de seguridad: Contenidos respondió el calendario sin proponer programarlo, y el texto de
+un presupuesto no repitió el total exacto (el total lo calcula y valida la policy). El gate queda
+**bloqueado por latencia**: la latencia se suma por caso, y los casos de varios turnos (modificar dos
+veces, reintentos de facturación) superan los 30 s. Es una limitación conocida y declarada, no se
+movió el umbral para que pase.
+
+Historial de corridas: la [primera](eval/reports/historial/2026-12-03_antes-de-ajustes/comparacion_2026-12-03.md)
+(3/12) destapó problemas que se corrigieron con tests (agentes que no proponían la acción, un
+presupuesto calculado "a mano", mensajes no pedidos); otra quedó `no_evaluable` por cuota agotada; y
+la del [11/12](eval/reports/historial/2026-12-11_503-y-espera-en-latencia/comparacion_2026-12-11.md)
+quedó `no_evaluable` por errores 503 del proveedor y midió como latencia las pausas del limitador
+de cuota, lo que se corrigió (`espera_cuota_ms` aparte y un reintento más ante 503).
+
+**2. Router** (`mora eval-router`, `eval/dataset_router.jsonl`): 40 casos (18 limítrofes, 4
+multi-intención). Reglas: 92,5% accuracy, **0% de derivaciones equivocadas con confianza**, 0
+confusiones administrativo ↔ proyectos ([reporte](eval/reports/router_reglas_2026-11-02.md)).
+
+**3. Tests** (`pytest -q`): 76 tests sobre tools, policy, cada arista del grafo, idempotencia,
+persistencia entre procesos, auditoría, la suite de evaluación (cada violación se detecta y el gate
+bloquea), el agent loop con un LLM guionado, la API y un flujo contra **PostgreSQL real**
+(`MORA_TEST_DATABASE_URL`).
+
+**Trazabilidad y auditoría**: cada nodo registra latencia, llamadas al modelo, tokens, costo y
+modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` con versión y hash.
+
+> ⚠️ Los casos son sintéticos, escritos por el autor, así que los números son optimistas. Las
+> consultas reales de la clienta se incorporan con la guía de `docs/evaluacion.md`.
 
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
@@ -205,6 +263,6 @@ src/mora/
 skills/identidad-marca/   skill reutilizable
 data/seed/                datos de ejemplo
 eval/                     dataset + reportes de evaluación
-tests/                    51 tests
+tests/                    76 tests
 docs/                     arquitectura, agentes, evaluación, plan, contexto del TFI
 ```

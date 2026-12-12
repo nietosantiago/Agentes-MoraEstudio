@@ -1,3 +1,4 @@
+import pytest
 import sqlite3
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -5,7 +6,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 from mora.deps import Deps
 from mora.integrations.facturacion import MockFacturacion
-from mora.service import MoraService
+from mora.service import Conflicto, MoraService
 
 from .conftest import FakeLLM, aprobar, conversar, salientes
 
@@ -44,7 +45,9 @@ def test_modificado_con_cambios_crea_version_nueva(svc, deps):
     a2 = v2["pendiente"]["accion"]
     assert a2["version"] == 2 and v2["pendiente"]["accion_hash"] != h1
     assert salientes(deps) == []
-    v3 = svc.decidir(th, {"decision": "aprobado", "accion_hash": h1})  # aprobar la versión vieja no vale
+    with pytest.raises(Conflicto):  # aprobar la versión vieja: 409, sin cambiar el estado
+        svc.decidir(th, {"decision": "aprobado", "accion_hash": h1})
+    v3 = svc.vista(th)
     assert v3["pendiente"] and v3["pendiente"]["accion"]["version"] == 2 and salientes(deps) == []
     v4 = aprobar(svc, th, v3)
     assert v4["estado"] == "ejecutado" and salientes(deps)[0]["cuerpo"] == nuevo

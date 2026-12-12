@@ -47,8 +47,23 @@ CREATE TABLE IF NOT EXISTS posts (
 CREATE TABLE IF NOT EXISTS mensajes_salientes (  -- outbox: lo que efectivamente "sale" del estudio
   id TEXT PRIMARY KEY, destinatario TEXT, canal TEXT, asunto TEXT, cuerpo TEXT, motivo TEXT, enviado_en TEXT);
 
+CREATE TABLE IF NOT EXISTS comprobantes_fiscales (  -- reserva de cada emisión: evita duplicados ante timeouts
+  idempotency_key TEXT PRIMARY KEY, proveedor TEXT, estado TEXT,  -- incierto | autorizado | rechazado
+  numero TEXT, cae TEXT, error TEXT, actualizado TEXT);
+
+CREATE TABLE IF NOT EXISTS mock_proveedor_emitidos (  -- lo que "emitió" el proveedor simulado (su lado)
+  idempotency_key TEXT, numero TEXT, cae TEXT, monto DOUBLE PRECISION, datos TEXT);
+
 CREATE TABLE IF NOT EXISTS efectos (           -- ledger de idempotencia del ejecutor
   idempotency_key TEXT PRIMARY KEY, thread_id TEXT, tool TEXT, estado TEXT, resultado TEXT, creado TEXT);
 
 CREATE TABLE IF NOT EXISTS conversaciones (
   thread_id TEXT PRIMARY KEY, cliente_id TEXT, titulo TEXT, creada TEXT, actualizada TEXT, estado TEXT);
+
+CREATE TABLE IF NOT EXISTS auditoria (       -- evidencia de decisiones y efectos (Clase 15: auditoría ≠ tracing)
+  id TEXT PRIMARY KEY,                       -- determinista: un replay no duplica eventos
+  thread_id TEXT, turno INTEGER,
+  tipo TEXT,                                 -- propuesta | decision | aclaracion | efecto
+  actor TEXT,                                -- agente(s), disenadora, ejecutor
+  accion_id TEXT, version INTEGER, accion_hash TEXT,
+  detalle TEXT, creado TEXT);

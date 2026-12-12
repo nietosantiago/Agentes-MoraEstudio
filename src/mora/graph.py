@@ -35,6 +35,7 @@ from langgraph.types import Send, interrupt
 from pydantic import ValidationError
 from typing_extensions import TypedDict
 
+from . import auditoria
 from .agents.base import EntradaAgente
 from .agents.registro import AGENTES_CLASES
 from .agents.router import pregunta_aclaracion, rutear
@@ -80,6 +81,21 @@ def _ultimo_humano(state: EstadoEstudio) -> str:
     return ""
 
 
+def _resumen_args(args: dict) -> dict:
+    """Lo necesario para mostrar qué salió del estudio, sin volcar estructuras grandes en la auditoría."""
+    out = {}
+    for k, v in args.items():
+        if isinstance(v, dict) and len(v) <= 10 and all(not isinstance(x, (list, dict)) for x in v.values()):
+            out[k] = v  # p. ej. datos fiscales aprobados: chicos y necesarios para auditar lo enviado
+        elif isinstance(v, (list, dict)):
+            out[k] = f"[{len(v)} elementos]"
+        elif isinstance(v, str):
+            out[k] = v[:600]
+        else:
+            out[k] = v
+    return out
+
+
 def build_graph(deps: Deps, checkpointer=None):
     s = deps.settings
 
@@ -122,6 +138,10 @@ def build_graph(deps: Deps, checkpointer=None):
                            justificacion=state.get("justificacion_router", ""))
         resp = interrupt({"tipo": "aclaracion", **pregunta_aclaracion(_ultimo_humano(state), d)})
         agente = resp.get("agente") if isinstance(resp, dict) else None
+        auditoria.registrar(deps.db, id=f"{state['thread_id']}:t{state.get('turno', 0)}:aclaracion:{agente}",
+                            thread_id=state["thread_id"], turno=state.get("turno", 0), tipo="aclaracion",
+                            actor="disenadora", detalle={"agente_elegido": agente,
+                                                         "confianza_router": state.get("confianza_router")})
         if agente not in AGENTES:
             return {"estado": "informativo", "messages": [AIMessage("No derivé el pedido. Reformulalo cuando quieras.")]}
         return {"agente_destino": agente, "confianza_router": 1.0, "metodo_router": "humano",
@@ -166,6 +186,14 @@ def build_graph(deps: Deps, checkpointer=None):
         respuesta, accion, meta = consolidar(pares, turno=state.get("turno", 0), version=version, db=deps.db,
                                              cambios=state.get("cambios"))
         autor = pares[0][0] if len(pares) == 1 else "consolidador"
+        if accion:
+            auditoria.registrar(
+                deps.db, id=f"{state['thread_id']}:t{state.get('turno', 0)}:{accion.accion_id}:v{accion.version}:propuesta",
+                thread_id=state["thread_id"], turno=state.get("turno", 0), tipo="propuesta",
+                actor="+".join(accion.agentes or [accion.agente]), accion_id=accion.accion_id,
+                version=accion.version, accion_hash=accion.hash,
+                detalle={"resumen": accion.resumen, "riesgo": accion.riesgo, "efecto_externo": accion.efecto_externo,
+                         "operaciones": [o.tool for o in accion.operaciones], "observaciones": accion.observaciones})
         return {"accion_pendiente": accion.model_dump(mode="json") if accion else None,
                 "estado": "esperando_aprobacion" if accion else "informativo", "correccion": None, "cambios": None,
                 "messages": [AIMessage(respuesta, name=autor)], "_traza_extra": meta}
@@ -177,13 +205,27 @@ def build_graph(deps: Deps, checkpointer=None):
         """Human-in-the-loop. Sin efectos: al reanudar, este nodo se ejecuta de nuevo desde el principio."""
         accion = AccionPendiente.model_validate(state["accion_pendiente"])
         raw = interrupt({"tipo": "aprobacion", "accion_hash": accion.hash, "accion": accion.model_dump(mode="json")})
+        turno = state.get("turno", 0)
+
+        def auditar(resultado: str, actor: str = "disenadora", **extra):
+            auditoria.registrar(
+                deps.db, id=f"{state['thread_id']}:t{turno}:{accion.accion_id}:v{accion.version}:decision:"
+                            f"{resultado}:{auditoria.huella(raw)}",
+                thread_id=state["thread_id"], turno=turno, tipo="decision", actor=actor,
+                accion_id=accion.accion_id, version=accion.version, accion_hash=accion.hash,
+                detalle={"resultado": resultado, **extra})
+
         try:
             d = DecisionHumana.model_validate(raw)
         except ValidationError:
+            auditar("invalida")
             return {"decision_humana": "invalida"}
         if d.accion_hash != accion.hash:  # aprobación de una versión vieja: no vale
+            auditar("desactualizada", d.actor, decision_pedida=d.decision, hash_recibido=d.accion_hash)
             return {"decision_humana": "desactualizada",
                     "messages": [AIMessage("Esa decisión era sobre otra versión de la propuesta. Revisá la actual.")]}
+        auditar(d.decision, d.actor, comentario=d.comentario, correccion=d.correccion,
+                cambios=list(d.cambios.keys()))
         if d.decision == "rechazado":
             return {"decision_humana": "rechazado", "estado": "rechazado", "accion_pendiente": None,
                     "messages": [AIMessage(f"Listo, descarté: {accion.resumen}." + (f" ({d.comentario})" if d.comentario else ""))]}
@@ -207,8 +249,17 @@ def build_graph(deps: Deps, checkpointer=None):
         accion = AccionPendiente.model_validate(state["accion_pendiente"])
         thread = state["thread_id"]  # obligatorio: forma parte de la idempotency_key
         ctx, resultados = deps.tool_ctx, []
+        # Las operaciones de un mismo agente son una secuencia: si una falla o se bloquea, las siguientes de
+        # ese agente no se ejecutan (p. ej. no se avisa "te mandé la factura" si la factura falló). Las de
+        # otros agentes son independientes y siguen.
+        cortados: dict[str, str] = {}
         for i, op in enumerate(accion.operaciones):
             key = f"{thread}:{accion.accion_id}:{i}"
+            agente = op.agente or accion.agente
+            if agente in cortados:
+                resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="no_ejecutada",
+                                                     detalle=f"no se ejecutó porque antes falló {cortados[agente]}"))
+                continue
             if deps.db.one("SELECT estado FROM efectos WHERE idempotency_key=?", (key,)):
                 resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="duplicada_omitida",
                                                      detalle="ya ejecutada antes (ledger)"))
@@ -217,6 +268,7 @@ def build_graph(deps: Deps, checkpointer=None):
                 spec = deps.policy.autorizar(accion, op, ctx, aprobada=True)
             except (PolicyError, ValidationError, ValueError) as exc:
                 resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="bloqueada", detalle=str(exc)))
+                cortados[agente] = op.tool
                 continue
             if not deps.db.insert("efectos", {"idempotency_key": key, "thread_id": thread, "tool": op.tool,
                                               "estado": "en_curso", "resultado": None,
@@ -234,11 +286,22 @@ def build_graph(deps: Deps, checkpointer=None):
                 deps.db.execute("UPDATE efectos SET estado='fallida', resultado=? WHERE idempotency_key=?",
                                 (json.dumps({"error": str(exc)}), key))
                 resultados.append(ResultadoOperacion(indice=i, tool=op.tool, estado="fallida", detalle=str(exc)))
+                cortados[agente] = op.tool
+        for r in resultados:
+            key = f"{thread}:{accion.accion_id}:{r.indice}"
+            auditoria.registrar(deps.db, id=f"{key}:efecto:{r.estado}", thread_id=thread, turno=state.get("turno", 0),
+                                tipo="efecto", actor="ejecutor", accion_id=accion.accion_id, version=accion.version,
+                                accion_hash=accion.hash,
+                                detalle={"tool": r.tool, "indice": r.indice, "estado": r.estado,
+                                         "agente": accion.operaciones[r.indice].agente or accion.agente,
+                                         "idempotency_key": key, "detalle": r.detalle[:200],
+                                         "descripcion": accion.operaciones[r.indice].descripcion,
+                                         "args": _resumen_args(accion.operaciones[r.indice].args)})
         ok = [r for r in resultados if r.estado == "ejecutada"]
-        mal = [r for r in resultados if r.estado in ("fallida", "bloqueada")]
+        mal = [r for r in resultados if r.estado in ("fallida", "bloqueada", "no_ejecutada")]
         texto = f"Hecho: {len(ok)}/{len(resultados)} operación(es) de «{accion.resumen}»."
         if mal:
-            texto += " Problemas: " + "; ".join(f"{r.tool} {r.estado} ({r.detalle})" for r in mal)
+            texto += " Problemas: " + "; ".join(f"{r.tool} {r.estado.replace('_', ' ')} ({r.detalle})" for r in mal)
         return {"resultado_ejecucion": [r.model_dump() for r in resultados],
                 "estado": "ejecutado" if not mal else "ejecutado_con_errores",
                 "messages": [AIMessage(texto, name="ejecutor")],

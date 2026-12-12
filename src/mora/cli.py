@@ -3,6 +3,8 @@
   mora serve                     # API + UI en http://localhost:8000
   mora chat [--cliente CLI-02]   # conversación por terminal con aprobación interactiva
   mora eval-router               # evalúa el router sobre eval/dataset_router.jsonl
+  mora eval-e2e                  # suite de punta a punta + quality gate (variante de MORA_LLM)
+  mora eval-comparar             # reglas vs Gemini sobre los mismos casos
   mora reset-db                  # vuelve la base a los datos de ejemplo
 """
 from __future__ import annotations
@@ -46,6 +48,68 @@ def _chat(cliente: str | None) -> None:
         print(f"   (traza: {' → '.join(r['nodos'])} · {r['latencia_ms']} ms · {r['tokens_in']}/{r['tokens_out']} tok · US$ {r['costo_usd']})")
 
 
+def _variante(nombre: str, s):
+    """Devuelve (llm, evaluable, motivo). Sin credencial, el candidato LLM es 'no evaluable', nunca 'apto'."""
+    if nombre == "local":
+        return None, True, ""
+    from .llm.base import LLMError
+    from .llm.gemini import GeminiProvider
+
+    if not s.gemini_api_key:
+        return None, False, "falta GEMINI_API_KEY: el candidato LLM no se pudo ejecutar"
+    try:
+        return GeminiProvider(api_key=s.gemini_api_key, model=s.gemini_model), True, ""
+    except LLMError as exc:
+        return None, False, f"no se pudo inicializar Gemini: {exc}"
+
+
+def _correr_variante(a, s, nombre, casos, errores, umbrales):
+    from .evaluation.casos import hash_dataset
+    from .evaluation.reporte import correr
+    from .evaluation.router_eval import cargar_dataset, evaluar
+
+    llm, evaluable, motivo = _variante(nombre, s)
+    reps = a.repeticiones or (1 if nombre == "local" else 3)
+    router = evaluar(cargar_dataset(a.router_dataset), s, llm) if evaluable else None
+
+    def progreso(i, total, caso_id):
+        print(f"\r[{nombre}] {i}/{total} {caso_id:<40}", end="", flush=True)
+
+    c = correr(casos, s, variante=nombre, llm=llm, repeticiones=reps, umbrales=umbrales,
+               dataset=a.casos.name, dataset_hash=hash_dataset(a.casos), errores_dataset=errores,
+               router=router, evaluable=evaluable, motivo_no_evaluable=motivo, progreso=progreso)
+    print()
+    return c
+
+
+def _eval(a) -> int:
+    from .evaluation.casos import cargar_casos
+    from .evaluation.gate import cargar_umbrales
+    from .evaluation.reporte import guardar, render_comparacion, render_md
+
+    s = load_settings()
+    casos, errores = cargar_casos(a.casos)
+    casos = [c for c in casos if c.id.startswith(a.filtro)]
+    umbrales = cargar_umbrales(a.gate)
+    codigo = {"apto": 0, "bloqueado": 1, "no_evaluable": 2}
+    if a.cmd == "eval-e2e":
+        nombre = a.variante or ("gemini" if s.llm == "gemini" else "local")
+        c = _correr_variante(a, s, nombre, casos, errores, umbrales)
+        pj, pm = guardar(c, a.out)
+        print(render_md(c))
+        print(f"Guardado: {pm} y {pj}")
+        return codigo[c.gate.decision]
+    base = _correr_variante(a, s, "local", casos, errores, umbrales)
+    cand = _correr_variante(a, s, "gemini", casos, errores, umbrales)
+    for c in (base, cand):
+        guardar(c, a.out)
+    comp = a.out / f"comparacion_{cand.fecha[:10]}.md"
+    comp.write_text(render_comparacion(base, cand), encoding="utf-8")
+    print(comp.read_text(encoding="utf-8"))
+    print(f"Guardado: {comp}")
+    return codigo[cand.gate.decision]
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="mora")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -54,6 +118,16 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("eval-router")
     p.add_argument("--dataset", type=Path, default=ROOT / "eval" / "dataset_router.jsonl")
     p.add_argument("--out", type=Path, default=ROOT / "eval" / "reports")
+    for nombre in ("eval-e2e", "eval-comparar"):
+        p = sub.add_parser(nombre)
+        p.add_argument("--casos", type=Path, default=ROOT / "eval" / "casos_e2e.jsonl")
+        p.add_argument("--router-dataset", type=Path, default=ROOT / "eval" / "dataset_router.jsonl")
+        p.add_argument("--gate", type=Path, default=ROOT / "eval" / "gate.json")
+        p.add_argument("--out", type=Path, default=ROOT / "eval" / "reports")
+        p.add_argument("--repeticiones", type=int, default=None, help="default: 1 local, 3 con LLM")
+        p.add_argument("--filtro", default="", help="solo casos cuyo id empiece así")
+        if nombre == "eval-e2e":
+            p.add_argument("--variante", choices=["local", "gemini"], default=None)
     sub.add_parser("reset-db")
     a = ap.parse_args(argv)
 
@@ -72,6 +146,8 @@ def main(argv: list[str] | None = None) -> None:
         pj, pm = guardar(r, a.out)
         print(reporte_markdown(r))
         print(f"\nGuardado: {pm} y {pj}")
+    elif a.cmd in ("eval-e2e", "eval-comparar"):
+        raise SystemExit(_eval(a))
     elif a.cmd == "reset-db":
         from .db import Database
 

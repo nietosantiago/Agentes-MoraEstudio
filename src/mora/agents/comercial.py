@@ -59,6 +59,9 @@ def borrador_seguimiento(nombre: str, tipo: str | None) -> str:
 class AgenteComercial(AgenteBase):
     nombre = "comercial"
     frontera = ("Tu dominio son los LEADS: calificar consultas nuevas, responderlas y hacer seguimiento. "
+                "Reglas: (1) a todo lead nuevo calificalo con `calificar_lead` (no uses tu criterio). "
+                "(2) Seguimiento = `listar_leads` con `sin_contacto_dias=5`: proponé un `enviar_mensaje` por CADA "
+                "lead devuelto en estado nuevo, contactado, calificado o presupuestado. "
                 "NO das precios ni presupuestos (eso es del agente administrativo) ni manejás obras en curso.")
 
     def local(self, e: EntradaAgente):
