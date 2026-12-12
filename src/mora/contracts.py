@@ -69,7 +69,7 @@ class ResultadoAgente(BaseModel):
     datos: dict[str, Any] = Field(default_factory=dict)
     tools_usadas: list[str] = Field(default_factory=list)
     errores: list[str] = Field(default_factory=list)
-    modo: Literal["local", "llm", "llm_fallback_local"] = "local"
+    modo: Literal["local", "llm", "llm_fallback_local", "llm_completado_reglas"] = "local"
 
 
 class DecisionHumana(BaseModel):

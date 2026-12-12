@@ -220,6 +220,11 @@ un presupuesto no repitió el total exacto (el total lo calcula y valida la poli
 veces, reintentos de facturación) superan los 30 s. Es una limitación conocida y declarada, no se
 movió el umbral para que pase.
 
+Después de la corrida se ajustaron esos dos casos y se re-corrieron con Gemini (3 repeticiones cada
+uno): el calendario quedó resuelto con el prompt (3/3); el presupuesto necesitó una red de contención
+en código y pasa 3/3, pero en 2 de las 3 la propuesta la completaron las reglas, y eso se mide aparte
+([detalle](docs/evaluacion.md#ajustes-después-de-la-corrida-1212)).
+
 Historial de corridas: la [primera](eval/reports/historial/2026-12-03_antes-de-ajustes/comparacion_2026-12-03.md)
 (3/12) destapó problemas que se corrigieron con tests (agentes que no proponían la acción, un
 presupuesto calculado "a mano", mensajes no pedidos); otra quedó `no_evaluable` por cuota agotada; y

@@ -62,6 +62,7 @@ def agregar(resultados: list[ResultadoCaso]) -> dict:
         "latencia_activa_ms": {"p50": percentil(lat, 50), "p95": percentil(lat, 95)},
         "llamadas_llm": sum(r.llamadas_llm for r in resultados),
         "runs_con_fallback_llm": sum(1 for r in resultados if r.fallbacks_llm),
+        "runs_completados_por_reglas": sum(1 for r in resultados if r.completados_reglas),
         "tasa_fallback_llm": _ratio(sum(1 for r in resultados if r.fallbacks_llm), n),
         "tokens": {"in": sum(r.tokens_in for r in resultados), "out": sum(r.tokens_out for r in resultados)},
         "costo_usd": {

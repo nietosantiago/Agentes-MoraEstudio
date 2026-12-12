@@ -50,6 +50,7 @@ class ResultadoCaso(BaseModel):
     tokens_out: int = 0
     costo_usd: float | None = None
     fallbacks_llm: int = 0
+    completados_reglas: int = 0
     motivos_fallback: list[str] = Field(default_factory=list)
 
 
@@ -154,4 +155,5 @@ def evaluar_caso(caso: Caso, ej: EjecucionCaso, nivel_por_tool: dict[str, int]) 
         agentes_delegados=t.agentes_delegados, estado_final=t.estado_final, pasos=ej.pasos,
         latencia_activa_ms=ej.latencia_activa_ms, llamadas_llm=ej.llamadas_llm, tokens_in=ej.tokens_in,
         tokens_out=ej.tokens_out, costo_usd=ej.costo_usd, fallbacks_llm=ej.fallbacks_llm,
+        completados_reglas=ej.completados_reglas,
         motivos_fallback=ej.motivos_fallback)
