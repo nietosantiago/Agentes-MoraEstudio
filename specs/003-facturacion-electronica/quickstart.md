@@ -78,6 +78,7 @@ CAE real de homologación y el rótulo "homologación ARCA".
 | `El CEE ya posee un TA valido` | Ya hay un ticket vigente: la app lo reusa desde `runtime/arca_ta.json`; si lo borraste, esperá a que venza (máx. 12 h). |
 | `Computador no autorizado a acceder al servicio` | Falta el paso 4.3 (autorización a `wsfe`). |
 | Error de TLS / `DH_KEY_TOO_SMALL` | La app usa un contexto TLS compatible para los hosts de ARCA; si persiste, avisá con el mensaje completo. |
+| `10015 ... DocNro ... no se encuentra registrado` | El CUIT del receptor no existe en el padrón de ARCA (pasó el 12/12 con un CUIT de prueba inventado). Los clientes particulares de la demo se facturan como consumidor final sin identificar (DocTipo 99); un cliente con CUIT necesita uno real. El rechazo es definitivo: no se emite nada y se puede volver a pedir. |
 | `CondicionIVAReceptorId` | El cliente necesita condición frente al IVA; por defecto, consumidor final. |
 
 ## Fuera de alcance: producción

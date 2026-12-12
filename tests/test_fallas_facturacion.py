@@ -91,7 +91,7 @@ def test_v7_detecta_efecto_tras_falla():
 def test_la_propuesta_lleva_los_datos_fiscales_que_se_aprueban(svc):
     _, v = conversar(svc, "Facturale el saldo a Martín Gómez")
     df = v["pendiente"]["accion"]["operaciones"][0]["args"]["datos_fiscales"]
-    assert df == {"tipo_cbte": 11, "punto_venta": 1, "doc_tipo": 80, "doc_nro": "20283334449",
+    assert df == {"tipo_cbte": 11, "punto_venta": 1, "doc_tipo": 99, "doc_nro": "0",
                   "condicion_iva_receptor": 5, "fecha_cbte": "2026-11-02", "importe": 1340000.0}
 
 
