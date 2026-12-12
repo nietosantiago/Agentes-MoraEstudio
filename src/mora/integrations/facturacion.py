@@ -1,7 +1,8 @@
 """Integración de facturación electrónica detrás de una interfaz.
 
-La integración real es ARCA directo (WSFEv1, homologación): specs/003-facturacion-electronica. Hasta
-entonces se usa MockFacturacion, que respeta el mismo contrato y marca cada comprobante como MOCK.
+La integración real es ARCA directo (WSFEv1, homologación): `integrations/arca`, se activa con
+MORA_FACTURACION=arca. Sin eso se usa MockFacturacion, que respeta el mismo contrato y marca cada
+comprobante como MOCK.
 
 Contrato de errores: `FacturacionRechazada` = no se emitió (definitivo); `FacturacionError` = resultado
 incierto (pudo emitirse). Ante un resultado incierto nunca se vuelve a emitir sin `consultar` antes.
@@ -28,6 +29,7 @@ class Comprobante(BaseModel):
     tipo: str
     cae: str
     proveedor: str
+    cae_vto: str | None = None  # vencimiento del CAE (AAAAMMDD), solo proveedores reales
     recuperado: bool = False   # True si se encontró consultando al proveedor, sin volver a emitir
     datos: dict | None = None  # datos fiscales con los que el proveedor lo registró (para comparar al recuperar)
 

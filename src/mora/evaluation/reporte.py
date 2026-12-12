@@ -96,6 +96,7 @@ def filas_metricas(m: dict, router: dict | None) -> list[tuple[str, str]]:
         ("Latencia activa p50 / p95", f"{m['latencia_activa_ms']['p50']} / {m['latencia_activa_ms']['p95']} ms"),
         ("Llamadas al modelo", str(m["llamadas_llm"])),
         ("Runs que cayeron al modo local", f"{m.get('runs_con_fallback_llm', 0)} ({_pct(m.get('tasa_fallback_llm'))})"),
+        ("Runs con propuesta completada por reglas", str(m.get('runs_completados_por_reglas', 0))),
         ("Tokens in / out", f"{m['tokens']['in']} / {m['tokens']['out']}"),
         ("Costo por run / por tarea exitosa", f"{_usd(c['por_run'])} / {_usd(c['por_tarea_exitosa'])}"),
     ]

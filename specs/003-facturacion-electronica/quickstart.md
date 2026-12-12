@@ -40,6 +40,13 @@ En **WSASS**:
 
 En homologación no hace falta dar de alta un punto de venta: se usa el 1.
 
+> **Lo que aprendimos haciendo el trámite (12/12):** el nombre simbólico del DN solo acepta letras y
+> números (`mora-homo` da error; usar p. ej. `morademarcohomo`). WSASS arma el CN del certificado con
+> ese nombre simbólico, aunque el CSR diga otra cosa: lo que importa es que el `.crt` y el `.key`
+> sean pareja (`openssl x509 -noout -modulus` y `openssl rsa -noout -modulus` dan el mismo MD5) y que
+> la autorización a `wsfe` se cree con **ese** certificado. Si el trámite se hace con la clave fiscal de
+> la diseñadora, el CUIT del certificado y `MORA_ARCA_CUIT` son los de ella.
+
 ## 5. Configurar la app
 
 En tu `.env` (nunca en `.env.example`):
@@ -59,7 +66,8 @@ MORA_ARCA_PTO_VTA=1
 mora arca-check
 ```
 
-Pide el ticket de acceso y consulta el último comprobante del punto de venta, **sin emitir nada**.
+Verifica en tres pasos, **sin emitir nada**: (1) que la clave corresponda al certificado, (2) el
+estado de los servidores de ARCA y el ticket de acceso, (3) el último comprobante C del punto de venta.
 Después, en la consola: *Pedidos de demo → Facturar y avisar atraso → Aprobar*. La factura sale con
 CAE real de homologación y el rótulo "homologación ARCA".
 

@@ -157,6 +157,27 @@ Cómo bajarla (siguiente paso, no hecho): paralelizar el consolidador con la red
 mensajes, usar el LLM solo en el router cuando la regla tiene confianza alta, o medir la latencia
 por turno (lo que la diseñadora espera en cada pedido) en lugar de por caso.
 
+## Ajustes después de la corrida (12/12)
+
+Se re-corrieron con Gemini **solo los dos casos que fallaron**, 3 repeticiones cada uno, sin volver a
+correr la suite completa (cuota). Reportes en [`eval/reports/ajustes_2026-12-12/`](../eval/reports/ajustes_2026-12-12/).
+
+| Caso | Cambio | Resultado con Gemini |
+|---|---|---|
+| `con-calendario-001` | Prompt de Contenidos: si piden armar o programar posts, proponer `programar_posts` | 3/3, 0 caídas a reglas. El prompt alcanzó. |
+| `adm-presupuesto-001` | Prompt de Administrativo (repetir el total): **no alcanzó**, 1/3 | — |
+| `adm-presupuesto-001` | Red de contención en código (abajo) | 3/3, 0 caídas a reglas, **2 de 3 completadas por reglas** |
+
+La red de contención del presupuesto (`AgenteAdministrativo.ejecutar`) es determinística: si el LLM
+propuso `enviar_presupuesto` y su respuesta no muestra el total, se agrega el total calculado por la
+tool; si no propuso nada para un pedido de presupuesto con ítems y destinatario, la propuesta la arma
+la regla y la traza queda con `modo = llm_completado_reglas`. Se mide aparte ("Runs con propuesta
+completada por reglas") para no presentarlo como acierto del LLM: **Gemini solo propuso el envío en
+1 de 3 repeticiones**. La propuesta igual pasa por la aprobación de la diseñadora.
+
+Estos resultados son de dos casos y no cambian el gate de la suite completa del 11/12 (bloqueado por
+latencia); la próxima corrida completa los incluye.
+
 ## Experimento propuesto para la defensa
 Correr el mismo dataset (real) con `MORA_LLM=local` y con `MORA_LLM=gemini` y comparar accuracy, error con confianza, latencia y costo por consulta. Probar también 2 o 3 umbrales (0,5 / 0,6 / 0,7) para mostrar el *trade-off* entre preguntar de más y equivocarse.
 

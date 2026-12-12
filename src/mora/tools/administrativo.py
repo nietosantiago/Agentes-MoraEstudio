@@ -208,7 +208,10 @@ def emitir_factura(ctx, a: EmitirFacturaArgs) -> dict:
         except FacturacionError as exc:
             raise RuntimeError(f"facturación: no se pudo verificar la emisión anterior ({exc}); "
                                "no se vuelve a emitir hasta confirmarla") from exc
-        if comp is not None and comp.datos is not None and comp.datos != a.datos_fiscales.model_dump():
+        aprobados = a.datos_fiscales.model_dump()
+        # se comparan todos los campos que el proveedor informa (si uno no lo devuelve, queda en None)
+        if comp is not None and comp.datos is not None and any(
+                v is not None and v != aprobados.get(k) for k, v in comp.datos.items()):
             raise RuntimeError(f"facturación: el proveedor tiene el comprobante {comp.numero} con datos distintos "
                                "de los aprobados; no se adopta ni se emite otro: verificalo a mano")
     ahora = datetime.now().isoformat()

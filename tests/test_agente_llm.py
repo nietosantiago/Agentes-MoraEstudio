@@ -57,3 +57,25 @@ def test_llm_caido_cae_a_modo_local(settings):
     assert v["router"]["metodo"] == "reglas" and "$ 1.125.000" in v["mensajes"][-1]["texto"]
     t = {x["nodo"]: x for x in v["trazas_turno"]}
     assert t["administrativo"]["modo"] == "llm_fallback_local"
+
+
+PEDIDO_PRE = "Haceme un presupuesto para Sofía Acuña de 2 ambientes y 3 renders"
+ITEMS = "[{\"servicio\": \"AMB\", \"cantidad\": 2}]"
+
+
+def test_presupuesto_sin_propuesta_se_completa_con_reglas(settings):
+    ag = _agente(settings, [{"tipo": "final", "respuesta": "El presupuesto da unos 900 mil."}])
+    r = ag.ejecutar(EntradaAgente(texto=PEDIDO_PRE, turno=1, thread_id="t"))
+    assert r.modo == "llm_completado_reglas"
+    assert r.accion and r.accion.operaciones[0].tool == "enviar_presupuesto"
+    assert "895.000" in r.respuesta and any("se completó con reglas" in e for e in r.errores)
+
+
+def test_presupuesto_propuesto_agrega_total_si_falta(settings):
+    ag = _agente(settings, [{"tipo": "final", "respuesta": "Te dejé el presupuesto listo para aprobar.",
+                             "operaciones": [{"tool": "enviar_presupuesto", "descripcion": "Enviar", "args_json": (
+                                 "{\"presupuesto_id\": \"PRE-2026-041\", \"lead_id\": \"LEAD-01\", \"destinatario\": \"x@y.com\", "
+                                 "\"canal\": \"email\", \"items\": [{\"servicio\": \"AMB\", \"cantidad\": 2}], \"total\": 895000, "
+                                 "\"cuerpo\": \"Hola Sofía, te paso el presupuesto con el detalle.\"}")}]}])
+    r = ag.ejecutar(EntradaAgente(texto=PEDIDO_PRE, turno=1, thread_id="t"))
+    assert r.modo == "llm" and "Total calculado: **$ 895.000**" in r.respuesta

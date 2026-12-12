@@ -11,6 +11,21 @@ from .skills import Skill, load_skill
 from .tools import ToolContext, ToolPolicy, build_registry
 
 
+def proveedor_facturacion(s: Settings, db: Database) -> FacturacionProvider:
+    """MORA_FACTURACION=arca -> ARCA homologación (falla al arrancar si las credenciales están mal)."""
+    if s.facturacion == "mock":
+        return MockFacturacion(db)
+    if s.facturacion != "arca":
+        raise ValueError(f"MORA_FACTURACION desconocido: {s.facturacion!r} (mock | arca)")
+    from pathlib import Path
+
+    from .integrations.arca import ArcaFacturacion, ConfigArca
+
+    return ArcaFacturacion(db, ConfigArca(cuit=s.arca_cuit, cert=Path(s.arca_cert), key=Path(s.arca_key),
+                                          ambiente=s.arca_ambiente, punto_venta=s.arca_pto_vta,
+                                          cache_ta=s.runtime_dir / "arca_ta.json"))
+
+
 @dataclass
 class Deps:
     settings: Settings
@@ -33,5 +48,5 @@ class Deps:
         if seed:
             db.seed(s.seed_dir)
         return cls(settings=s, db=db, policy=ToolPolicy(build_registry()),
-                   facturacion=facturacion or MockFacturacion(db), marca=load_skill(s.skills_dir, "identidad-marca"),
+                   facturacion=facturacion or proveedor_facturacion(s, db), marca=load_skill(s.skills_dir, "identidad-marca"),
                    llm=llm if llm is not None else get_provider(s))

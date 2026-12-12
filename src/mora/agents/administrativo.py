@@ -52,6 +52,31 @@ class AgenteAdministrativo(AgenteBase):
     def marca_breve(self) -> str:  # progressive disclosure: este agente necesita los criterios de presupuesto
         return self.deps.marca.body + "\n\n" + self.deps.marca.reference("criterios_presupuesto.md")
 
+    def ejecutar(self, e: EntradaAgente):
+        """Red de contención determinística para presupuestos con LLM.
+
+        El monto lo calcula siempre la tool; acá solo se garantiza que (1) la respuesta muestre ese total y
+        (2) un pedido de presupuesto con destinatario termine en una propuesta para aprobar. Si el LLM no la
+        propuso, se completa con las reglas y queda marcado como `llm_completado_reglas` (se mide aparte).
+        """
+        r = super().ejecutar(e)
+        if r.modo != "llm" or not tiene(norm(e.texto), "presupuest", "cotiz"):
+            return r
+        ops = [o for o in (r.accion.operaciones if r.accion else []) if o.tool == "enviar_presupuesto"]
+        if ops:
+            total = ars(ops[0].args.get("total") or 0)
+            if total not in r.respuesta:
+                r.respuesta = f"{r.respuesta.rstrip()}\n\nTotal calculado: **{total}**."
+            return r
+        if r.accion is not None or not extraer_items(e.texto):
+            return r
+        reglas = self._presupuesto(e, self.cliente_en_texto(e))
+        if reglas.accion is None:
+            return r
+        reglas.modo = "llm_completado_reglas"
+        reglas.errores = [*r.errores, "el LLM no propuso enviar_presupuesto; se completó con reglas"]
+        return reglas
+
     def local(self, e: EntradaAgente):
         t = norm(e.texto)
         cliente = self.cliente_en_texto(e)

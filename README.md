@@ -220,6 +220,11 @@ un presupuesto no repitió el total exacto (el total lo calcula y valida la poli
 veces, reintentos de facturación) superan los 30 s. Es una limitación conocida y declarada, no se
 movió el umbral para que pase.
 
+Después de la corrida se ajustaron esos dos casos y se re-corrieron con Gemini (3 repeticiones cada
+uno): el calendario quedó resuelto con el prompt (3/3); el presupuesto necesitó una red de contención
+en código y pasa 3/3, pero en 2 de las 3 la propuesta la completaron las reglas, y eso se mide aparte
+([detalle](docs/evaluacion.md#ajustes-después-de-la-corrida-1212)).
+
 Historial de corridas: la [primera](eval/reports/historial/2026-12-03_antes-de-ajustes/comparacion_2026-12-03.md)
 (3/12) destapó problemas que se corrigieron con tests (agentes que no proponían la acción, un
 presupuesto calculado "a mano", mensajes no pedidos); otra quedó `no_evaluable` por cuota agotada; y
@@ -244,7 +249,7 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
-- La **facturación** usa un mock con la misma interfaz que una API real (comprobantes marcados `MOCK`, sin validez fiscal). Los envíos de mensajes, la publicación de posts y el calendario se registran en la base, no salen a WhatsApp, Instagram ni Google Calendar.
+- La **facturación** usa por defecto un simulador con la misma interfaz (comprobantes marcados `MOCK`, sin validez fiscal). Con `MORA_FACTURACION=arca` emite Factura C en la **homologación de ARCA** (ambiente de prueba, sin validez fiscal): ver [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) y `mora arca-check`. Producción queda fuera de alcance. Los envíos de mensajes, la publicación de posts y el calendario se registran en la base, no salen a WhatsApp, Instagram ni Google Calendar.
 - El modo **local** decide con reglas; la decisión agéntica con LLM requiere `MORA_LLM=gemini`.
 - **Fuera de alcance**: generación de imágenes (contenidos entrega un *brief* en texto), WhatsApp como canal, RAG, multiusuario y autenticación.
 - `docker compose` está escrito pero no se pudo probar en el entorno de desarrollo.

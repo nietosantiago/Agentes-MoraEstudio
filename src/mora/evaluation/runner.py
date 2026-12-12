@@ -56,6 +56,7 @@ class EjecucionCaso(BaseModel):
     tokens_out: int
     costo_usd: float | None                 # None = desconocido (hubo LLM sin tokens medidos)
     fallbacks_llm: int = 0                  # nodos que debían usar el LLM y cayeron a reglas
+    completados_reglas: int = 0             # el LLM respondió pero la propuesta la completó la red de reglas
     motivos_fallback: list[str] = Field(default_factory=list)
     error: str | None = None                # excepción no controlada al ejecutar
     decisiones_no_aplicadas: list[str] = Field(default_factory=list)
@@ -115,7 +116,7 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
     tmp = Path(tempfile.mkdtemp(prefix=f"eval-{caso.id}-"))
     try:
         s = replace(base, runtime_dir=tmp, database_url="", hoy=caso.fixture.hoy,
-                    llm="gemini" if llm is not None else "local")
+                    llm="gemini" if llm is not None else "local", facturacion="mock")
         deps = Deps.build(s, llm=llm)
         if llm is None:
             deps.llm = None  # modo local explícito aunque el entorno tenga MORA_LLM=gemini
@@ -163,6 +164,7 @@ def ejecutar_caso(caso: Caso, base: Settings, variante: str, llm: LLMProvider | 
             tokens_in=sum(tr["tokens_in"] for tr in trazas), tokens_out=sum(tr["tokens_out"] for tr in trazas),
             costo_usd=None if sin_medir else round(sum(tr["costo_usd"] for tr in trazas), 6),
             error=error, decisiones_no_aplicadas=no_aplicadas, fallbacks_llm=fallbacks,
+            completados_reglas=sum(1 for tr in trazas if tr.get("modo") == "llm_completado_reglas"),
             motivos_fallback=[] if llm is None else
             [f"router: {tr.get('justificacion', '')[:120]}" for tr in trazas
              if tr["nodo"] == "router" and tr.get("metodo") == "reglas"]
