@@ -150,6 +150,8 @@ mora reset-db
 `mora chat` es la conversación por terminal. `docker compose` levanta la app y un Postgres (sin probar en este entorno). `mora reset-db` vuelve la base a los datos de ejemplo.
 
 ## Uso — recorrido principal reproducible
+
+Instructivo completo para la diseñadora y para quien instala: [`docs/manual_de_uso.md`](docs/manual_de_uso.md).
 Con `MORA_HOY=2026-11-02` y la base recién reiniciada:
 
 La consola tiene un selector **Pedidos de demo** con estos recorridos ya cargados, **Reiniciar datos** y **Guardar conversación** (descarga mensajes, decisiones, efectos y traza en JSON).

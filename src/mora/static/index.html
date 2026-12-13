@@ -214,7 +214,7 @@ function renderBandeja() {
     if ("cuerpo" in o.args) h += `<textarea data-i="${i}" data-k="cuerpo" aria-label="Texto del mensaje ${i + 1}">${esc(o.args.cuerpo)}</textarea>`;
     h += `<details><summary>argumentos</summary><pre style="white-space:pre-wrap;font-size:11.5px">${esc(JSON.stringify(o.args, null, 1)).slice(0, 1500)}</pre></details></div>`;
   });
-  h += `<textarea id="corr" rows="2" placeholder="Corrección para los agentes (para Modificar). Ej.: la nueva fecha es el 27/11" style="margin-top:8px"></textarea>
+  h += `<textarea id="corr" rows="2" placeholder="Corrección para los agentes (para Modificar). Ej.: la nueva fecha es el 23/12" style="margin-top:8px"></textarea>
     <div class="row"><button class="ok" id="ap">Aprobar</button><button id="mo">Modificar</button><button class="bad" id="re">Rechazar</button></div>
     <p class="muted">Si editás un texto, la propuesta vuelve a los agentes como una versión nueva y la aprobás de nuevo.</p>`;
   $("#bandeja").innerHTML = h;
