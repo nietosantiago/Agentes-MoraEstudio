@@ -64,7 +64,7 @@ simulada, documentada) → US5/US4 de la consola. **No se recorta**: 001 US1–U
 | 4. HITL aprobar / modificar / rechazar | ✅ |
 | 5. Integración externa con valor real | ✅ Gemini + Postgres + facturación real en la homologación de ARCA |
 | 6. Interfaz accesible | ✅ consola (002) |
-| 7. Ejecución reproducible | ✅ Probada con venv desde un clon limpio en la PC del autor (13/12) · 🟡 Docker Compose sin probar |
+| 7. Ejecución reproducible | ✅ Probada con venv desde un clon limpio en la PC del autor (12/12: tests, arca-check y consola) · 🟡 Docker Compose sin probar |
 | 8. Evidencia de calidad | ✅ Suite e2e + gate + comparación con Gemini · ⚠️ casos sintéticos |
 | Arquitectura B: delegación + consolidación | ✅ |
 | README con las 13 secciones | ✅ actualizado al 13/12, con tabla de cobertura de requisitos |
