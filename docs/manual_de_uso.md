@@ -81,6 +81,14 @@ Tus tres opciones:
 - **Aplicar descuentos**: eso lo decidís vos fuera del sistema.
 - Inventar montos: todos salen de la lista de precios o de los cobros cargados.
 
+### Cargar clientes y obras
+
+Botón **Clientes y obras** (arriba). En la pestaña *Clientes* completás nombre, contacto, canal
+preferido y, para facturar, la **condición frente al IVA** y el **CUIT** (obligatorio si es
+monotributo o responsable inscripto; el sistema revisa que el CUIT sea válido). En *Obras* elegís el
+cliente y cargás la obra con su etapa y fechas. Lo que cargues lo usan los agentes enseguida: ya
+podés pedir "Facturale $50.000 a Lucía Ferreyra por una asesoría".
+
 ### Guardar y retomar
 
 Cada conversación queda guardada en la lista de la izquierda y se puede retomar más tarde, aunque

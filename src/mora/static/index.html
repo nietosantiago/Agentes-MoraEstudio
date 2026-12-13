@@ -76,6 +76,14 @@ details summary{cursor:pointer;font-size:12px;color:var(--muted)}
 @media (max-width:1180px){.main{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.main{grid-template-columns:1fr}.span2{grid-column:auto}.top .body{height:auto;max-height:520px}
   aside.convs{max-height:200px}}
+dialog#datos{max-width:760px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0}
+dialog#datos::backdrop{background:rgba(0,0,0,.35)}
+#datos .dhead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+#datos .dbody{padding:12px 14px;max-height:75vh;overflow:auto}
+#datos form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0 14px}
+#datos label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+#datos label.chk{flex-direction:row;align-items:center;gap:6px} #datos label.chk input{width:auto}
+#datos table{width:100%;border-collapse:collapse;font-size:12.5px} #datos td,#datos th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
 </style>
 </head>
 <body>
@@ -83,9 +91,43 @@ details summary{cursor:pointer;font-size:12px;color:var(--muted)}
   <h1>Mora Estudio · Consola</h1>
   <span class="meta" id="salud">conectando…</span>
   <select id="demo" aria-label="Pedidos de demo"><option value="">Pedidos de demo…</option></select>
+  <button id="abrir-datos" title="Cargar clientes y obras del estudio">Clientes y obras</button>
   <button id="reset" title="Vuelve la base a los datos de ejemplo">Reiniciar datos</button>
   <button id="guardar" disabled title="Descarga mensajes, decisiones, efectos y traza">Guardar conversación</button>
 </header>
+<dialog id="datos" aria-labelledby="datos-tit">
+  <div class="dhead"><b id="datos-tit">Clientes y obras</b><button id="cerrar-datos" aria-label="Cerrar">✕</button></div>
+  <div class="dbody">
+    <div class="tabs" role="tablist"><button class="tab on" data-dt="cli" role="tab">Clientes</button><button class="tab" data-dt="obr" role="tab">Obras</button></div>
+    <div id="dt-cli">
+      <form id="f-cli">
+        <label>Nombre y apellido *<input name="nombre" required maxlength="120"></label>
+        <label>E-mail<input name="email" type="email" maxlength="200"></label>
+        <label>Teléfono (WhatsApp)<input name="telefono" maxlength="40"></label>
+        <label>Ciudad<input name="ciudad" maxlength="80"></label>
+        <label>Canal preferido<select name="canal_preferido"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option></select></label>
+        <label>Condición frente al IVA<select name="condicion_iva"><option value="consumidor_final">Consumidor final</option><option value="monotributo">Monotributo</option><option value="responsable_inscripto">Responsable inscripto</option></select></label>
+        <label>CUIT (para facturar con CUIT)<input name="cuit" placeholder="20-12345678-9" maxlength="20"></label>
+        <label>&nbsp;<button class="pri">Agregar cliente</button></label>
+      </form>
+      <div id="l-cli"></div>
+    </div>
+    <div id="dt-obr" hidden>
+      <form id="f-obr">
+        <label>Cliente *<select name="cliente_id" id="obr-cliente" required></select></label>
+        <label>Nombre de la obra *<input name="nombre" required maxlength="160"></label>
+        <label>Dirección<input name="direccion" maxlength="200"></label>
+        <label>Etapa<select name="etapa"><option value="relevamiento">Relevamiento</option><option value="diseno">Diseño</option><option value="documentacion">Documentación</option><option value="ejecucion">Ejecución</option><option value="finalizada">Finalizada</option></select></label>
+        <label>Inicio<input name="inicio" type="date"></label>
+        <label>Entrega prevista<input name="entrega_prevista" type="date"></label>
+        <label>Notas<input name="notas" maxlength="1000"></label>
+        <label class="chk"><input name="publicable" type="checkbox"> Se puede mostrar en redes</label>
+        <label>&nbsp;<button class="pri">Agregar obra</button></label>
+      </form>
+      <div id="l-obr"></div>
+    </div>
+  </div>
+</dialog>
 <div class="layout">
   <aside class="convs">
     <select id="cliente" aria-label="Cliente activo"><option value="">General (sin cliente)</option></select>
@@ -129,13 +171,18 @@ async function api(path, opts = {}) {
   const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
   const ct = r.headers.get("content-type") || "";
   const body = ct.includes("json") ? await r.json() : await r.text();
-  if (!r.ok) { const e = new Error(body.detail || r.statusText); e.status = r.status; throw e; }
+  if (!r.ok) {
+    const det = Array.isArray(body.detail)  // 422 de validación: lista de errores por campo
+      ? body.detail.map(d => `${d.loc?.slice(-1)[0] === "body" ? "" : (d.loc?.slice(-1)[0] || "") + ": "}${String(d.msg).replace(/^Value error, /, "")}`).join(" · ")
+      : body.detail;
+    const e = new Error(det || r.statusText); e.status = r.status; throw e;
+  }
   return body;
 }
 function aviso(msg, tipo = "bad") {
   const d = document.createElement("div");
   d.className = "obs"; d.style.cssText = "position:fixed;right:14px;bottom:14px;max-width:420px;z-index:9;background:var(--" + (tipo === "bad" ? "badbg" : "okbg") + ");border-color:var(--" + tipo + ")";
-  d.textContent = msg; d.title = "clic para cerrar"; d.onclick = () => d.remove(); document.body.append(d); setTimeout(() => d.remove(), 5000);
+  d.textContent = msg; d.title = "clic para cerrar"; d.onclick = () => d.remove(); (document.querySelector("dialog[open]") || document.body).append(d);  // dentro del diálogo abierto, si no queda detrás setTimeout(() => d.remove(), 5000);
 }
 
 // ---------------------------------------------------------------- carga inicial
@@ -144,7 +191,7 @@ async function init() {
     const s = await api("/api/salud");
     $("#salud").textContent = `LLM: ${s.llm === "gemini" ? "Gemini · " + s.modelo : "reglas (modo local)"} · DB: ${s.db} · umbral router ${s.umbral_router} · ${s.marca} · facturación: ${s.facturacion} · hoy ${s.hoy}`;
   } catch (e) { $("#salud").textContent = "Sin conexión con la API: " + e.message; }
-  for (const c of await api("/api/clientes")) $("#cliente").insertAdjacentHTML("beforeend", `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`);
+  await cargarClientes();
   for (const [i, p] of (await api("/api/demo/pedidos")).entries())
     $("#demo").insertAdjacentHTML("beforeend", `<option value="${i}" title="${esc(p.que_muestra)}">${esc(p.titulo)}</option>`);
   window._pedidos = await api("/api/demo/pedidos");
@@ -395,8 +442,8 @@ async function correrEval() {
 }
 
 // ---------------------------------------------------------------- eventos de la UI
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
-  tab = b.dataset.tab; document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+document.querySelectorAll(".tab[data-tab]").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll(".tab[data-tab]").forEach(x => x.classList.toggle("on", x === b));
   for (const t of ["flujo", "traza", "eval"]) $("#tab-" + t).hidden = t !== tab;
   if (tab === "traza") renderTraza(); if (tab === "eval") renderEval();
 });
@@ -409,6 +456,37 @@ $("#demo").onchange = async () => {
   actual = thread_id; $("#guardar").disabled = false; aviso("Demo: " + p.que_muestra, "ok"); await enviar(p.texto);
 };
 $("#reset").onclick = async () => { if (!confirm("¿Volver la base a los datos de ejemplo? Se borran las conversaciones.")) return; await api("/api/demo/reset", {method: "POST"}); actual = null; location.reload(); };
+// ---------------------------------------------------------------- clientes y obras (alta de datos del estudio)
+const COND = {consumidor_final: "Consumidor final", monotributo: "Monotributo", responsable_inscripto: "Resp. inscripto"};
+async function cargarClientes() {
+  const cs = await api("/api/clientes"), sel = $("#cliente").value;
+  $("#cliente").innerHTML = '<option value="">General (sin cliente)</option>' + cs.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
+  $("#cliente").value = sel;
+  $("#obr-cliente").innerHTML = cs.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
+  $("#l-cli").innerHTML = `<table><tr><th>Cliente</th><th>Contacto</th><th>Facturación</th></tr>${cs.map(c => `<tr><td>${esc(c.nombre)}<br><small class="muted">${esc(c.id)} · ${esc(c.ciudad || "")}</small></td><td>${esc(c.canal_preferido || "")}: ${esc(c.canal_preferido === "whatsapp" ? c.telefono || "" : c.email || "")}</td><td>${esc(COND[c.condicion_iva] || c.condicion_iva || "")}${c.cuit ? " · " + esc(c.cuit) : " · sin CUIT"}</td></tr>`).join("")}</table>`;
+  const os = await api("/api/obras");
+  $("#l-obr").innerHTML = `<table><tr><th>Obra</th><th>Cliente</th><th>Etapa</th><th>Entrega</th></tr>${os.map(o => `<tr><td>${esc(o.nombre)}<br><small class="muted">${esc(o.id)}</small></td><td>${esc(o.cliente || "")}</td><td>${esc(o.etapa || "")}</td><td>${esc(o.entrega_prevista || "")}</td></tr>`).join("")}</table>`;
+}
+function datosForm(f) {
+  const d = Object.fromEntries(new FormData(f).entries());
+  for (const k in d) if (d[k] === "") delete d[k];
+  if (f.publicable) d.publicable = f.publicable.checked;
+  return d;
+}
+for (const [id, url, que] of [["#f-cli", "/api/clientes", "Cliente agregado"], ["#f-obr", "/api/obras", "Obra agregada"]]) {
+  $(id).onsubmit = async e => {
+    e.preventDefault();
+    try { const r = await api(url, {method: "POST", body: JSON.stringify(datosForm(e.target))});
+      aviso(`${que}: ${r.nombre} (${r.id})`, "ok"); e.target.reset(); await cargarClientes();
+    } catch (err) { aviso(`No se pudo agregar: ${err.message}`); }
+  };
+}
+document.querySelectorAll("[data-dt]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-dt]").forEach(x => x.classList.toggle("on", x === b));
+  $("#dt-cli").hidden = b.dataset.dt !== "cli"; $("#dt-obr").hidden = b.dataset.dt !== "obr";
+});
+$("#abrir-datos").onclick = async () => { await cargarClientes(); $("#datos").showModal(); };
+$("#cerrar-datos").onclick = () => $("#datos").close();
 $("#guardar").onclick = () => { if (actual) location.href = `/api/conversaciones/${actual}/export`; };
 init();
 </script>

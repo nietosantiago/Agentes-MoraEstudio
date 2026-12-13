@@ -51,7 +51,7 @@ flowchart TD
     end
     COM & CON & ADM & PRO -. tools de lectura .-> DB
     EJ -. tools de escritura / externas .-> DB
-    EJ -. emitir_factura .-> FAC[API de facturación]
+    EJ -. emitir_factura .-> FAC[ARCA WSAA + WSFEv1<br/>o simulador]
 ```
 
 | Componente | Implementación |
@@ -63,7 +63,8 @@ flowchart TD
 | **Skill** | `skills/identidad-marca/`: tono, reglas y firma (siempre cargada). `references/` a demanda: criterios de presupuesto → administrativo; pilares de contenido y estilo visual → contenidos |
 | **Estado / memoria** | `EstadoEstudio` (mensajes, cliente activo, decisión del router, tareas, acción pendiente, decisión humana, trazas) persistido con checkpointer (`PostgresSaver` / `SqliteSaver`). Conversaciones de varios turnos que sobreviven reinicios |
 | **HITL** | `interrupt()` en `revision` (aprobar / modificar / rechazar, con versión y hash de la propuesta) y en `aclaracion` |
-| **Integraciones** | PostgreSQL/Supabase (datos del estudio + checkpoints), Gemini API y facturación electrónica detrás de `FacturacionProvider` (hoy `MockFacturacion`) |
+| **Integraciones** | PostgreSQL/Supabase (datos del estudio + checkpoints), Gemini API y facturación electrónica detrás de `FacturacionProvider`: ARCA (homologación, WSAA + WSFEv1) o un simulador |
+| **Datos del estudio** | Alta de clientes y obras desde la consola (botón *Clientes y obras*, `POST /api/clientes` y `/api/obras`), con validación de CUIT, condición frente al IVA y canal de contacto |
 | **Interfaz** | API FastAPI (OpenAPI en `/docs`, `/health/live`, `/health/ready`, 409 ante transiciones inválidas) + consola web que es un cliente más de la API: chat, bandeja de aprobación, estado HITL, flujo del grafo real, traza, evaluación y salidas a clientes (`src/mora/api.py`, `src/mora/flujo.py`, `static/index.html`). También CLI (`mora chat`) |
 
 Más detalle: [`docs/arquitectura.md`](docs/arquitectura.md) · [`docs/agentes.md`](docs/agentes.md)
@@ -240,7 +241,7 @@ de cuota, lo que se corrigió (`espera_cuota_ms` aparte y un reintento más ante
 multi-intención). Reglas: 92,5% accuracy, **0% de derivaciones equivocadas con confianza**, 0
 confusiones administrativo ↔ proyectos ([reporte](eval/reports/router_reglas_2026-11-02.md)).
 
-**3. Tests** (`pytest -q`): 105 tests (y 2 que se saltean sin Playwright o sin Postgres) sobre tools,
+**3. Tests** (`pytest -q`): 109 tests (y 2 que se saltean sin Playwright o sin Postgres) sobre tools,
 policy, cada arista del grafo, idempotencia, persistencia entre procesos, auditoría, la suite de
 evaluación (cada violación se detecta y el gate bloquea), el agent loop con un LLM guionado, las
 fallas de facturación, el adaptador de ARCA contra un ARCA simulado, la API, un smoke test de la
@@ -267,7 +268,7 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 | 5 | Integración externa | Gemini, Postgres/Supabase y **facturación electrónica real en la homologación de ARCA** |
 | 6 | Interfaz accesible | Consola web en FastAPI (`mora serve`) y API documentada en `/docs` |
 | 7 | Ejecución reproducible | Este README, `.env.example`, `pyproject.toml`, `docker-compose.yml`, `mora reset-db` y fecha fija (`MORA_HOY`) |
-| 8 | Evidencia de calidad | 35 casos de punta a punta con gate, comparación reglas vs Gemini, 40 casos de router, 105 tests, trazas de tokens, costo y latencia, y auditoría |
+| 8 | Evidencia de calidad | 35 casos de punta a punta con gate, comparación reglas vs Gemini, 40 casos de router, 109 tests, trazas de tokens, costo y latencia, y auditoría |
 
 Video del recorrido: guion en [`docs/guion_video.md`](docs/guion_video.md).
 
@@ -294,6 +295,6 @@ src/mora/
 skills/identidad-marca/   skill reutilizable
 data/seed/                datos de ejemplo
 eval/                     dataset + reportes de evaluación
-tests/                    105 tests
+tests/                    109 tests
 docs/                     arquitectura, agentes, evaluación, plan, contexto del TFI
 ```
