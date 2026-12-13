@@ -9,9 +9,9 @@
 
 | # | Feature | Estado | Artefactos | Peso en la rúbrica |
 |---|---|---|---|---|
-| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · falta la corrida final con Gemini | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
+| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · corrida con Gemini 11/12 ✅ (gate bloqueado por latencia, declarado) · ajustes verificados 12/12 | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
 | 002 | Consola de administración y demo (flujo, HITL, traza, evals) | implementada ✅ (3/12) · guion del video ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
-| 003 | Facturación electrónica real (ARCA directo: WSAA + WSFEv1, homologación) | spec ✅ · plan ✅ · tasks ⏳ · trámite del certificado ⏳ | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
+| 003 | Facturación electrónica real (ARCA directo: WSAA + WSFEv1, homologación) | implementada ✅ (12/12) · probada contra ARCA homologación: rechazo 10015 y emisión con CAE | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
 
 ## Cronograma
 
@@ -41,9 +41,9 @@ simulada, documentada) → US5/US4 de la consola. **No se recorta**: 001 US1–U
 
 | Qué | De quién | Para cuándo | Si no llega |
 |---|---|---|---|
-| 30–40 consultas reales (anonimizadas) | Clienta | 7/12 | Se entrega con el dataset semilla, declarado como sintético |
+| 30–40 consultas reales (anonimizadas) | Clienta | 7/12 | ⚠️ No llegaron: se entrega con el dataset sintético, declarado como tal |
 | Lista de precios, tono y paleta reales | Clienta | 10/12 | Quedan los valores provisorios, marcados como tales |
-| Credenciales de homologación de facturación | Clienta / autor | 10/12 | Se recorta 003 |
+| Credenciales de homologación de facturación | Clienta / autor | 10/12 | ✅ Llegaron el 12/12 (certificado con el CUIT de la diseñadora) |
 | Prueba de `docker compose` | Autor (PC con Docker Desktop) | 12/12 | Se documenta el procedimiento con venv como "procedimiento verificable" |
 
 ## Cómo se trabaja cada feature
@@ -58,15 +58,15 @@ simulada, documentada) → US5/US4 de la consola. **No se recorta**: 001 US1–U
 
 | Requisito | Estado |
 |---|---|
-| 1. Capacidad agéntica con decisión real | 🟡 Validar con Gemini (001 US2) |
+| 1. Capacidad agéntica con decisión real | ✅ Validada con Gemini (router 97,5%, 0 violaciones críticas) |
 | 2. Skill reutilizable | ✅ (valores de marca provisorios) |
 | 3. Estado y memoria | ✅ |
 | 4. HITL aprobar / modificar / rechazar | ✅ |
-| 5. Integración externa con valor real | 🟡 Gemini + Postgres; facturación real en 003 |
+| 5. Integración externa con valor real | ✅ Gemini + Postgres + facturación real en la homologación de ARCA |
 | 6. Interfaz accesible | ✅ consola (002) |
-| 7. Ejecución reproducible | 🟡 Probar Docker Compose |
-| 8. Evidencia de calidad | 🟡 Suite e2e + gate ✅ · falta la corrida final con Gemini |
+| 7. Ejecución reproducible | ✅ Probada con venv desde un clon limpio en la PC del autor (13/12) · 🟡 Docker Compose sin probar |
+| 8. Evidencia de calidad | ✅ Suite e2e + gate + comparación con Gemini · ⚠️ casos sintéticos |
 | Arquitectura B: delegación + consolidación | ✅ |
-| README con las 13 secciones | ✅ (actualizar evaluación al cierre) |
+| README con las 13 secciones | ✅ actualizado al 13/12, con tabla de cobertura de requisitos |
 | Video 3–5 min | ⏳ 13/12 · guion en [`guion_video.md`](guion_video.md) |
 | Repositorio accesible + tag `v1.0-tfi` | ⏳ 14/12 |

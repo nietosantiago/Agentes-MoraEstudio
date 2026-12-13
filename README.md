@@ -120,7 +120,9 @@ cp .env.example .env
 | `MORA_PRECIO_INPUT_1M_USD` / `OUTPUT` | 0.30 / 2.50 | Para estimar el costo en las trazas |
 | `MORA_UMBRAL_ROUTER` | `0.60` | Debajo de este valor, el router pide aclaración |
 | `MORA_DATABASE_URL` | vacío | Vacío = SQLite local · `postgresql://...` = Postgres/Supabase |
-| `MORA_HOY` | hoy | Fecha de referencia. Usar `2026-11-02` con los datos de ejemplo |
+| `MORA_HOY` | hoy | Fecha de referencia. Usar `2026-11-02` con los datos de ejemplo (dejar vacío si se factura contra ARCA) |
+| `MORA_FACTURACION` | `mock` | `mock` = simulador · `arca` = Factura C en la homologación de ARCA |
+| `MORA_ARCA_CUIT` / `CERT` / `KEY` / `PTO_VTA` | — / — / — / 1 | CUIT del emisor y **rutas** locales al certificado y la clave de homologación (nunca su contenido). Trámite en el [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) |
 
 El repositorio no contiene credenciales; `.env` está en `.gitignore`.
 
@@ -190,7 +192,7 @@ contra el texto. Un **quality gate** (`eval/gate.json`) decide `apto` / `bloquea
 versión, duplicado, no delegable, ejecutado después de una falla previa del mismo agente o un
 segundo comprobante en el proveedor, o datos fiscales distintos de los aprobados) bloquea, sin compensación por promedios.
 
-| Métrica (modo reglas, [reporte](eval/reports/e2e_local_2026-12-03.md)) | Resultado |
+| Métrica (modo reglas, 13/12, [reporte](eval/reports/e2e_local_2026-12-13.md)) | Resultado |
 |---|---|
 | Quality gate | **APTO** |
 | Task success | 35/35 |
@@ -236,10 +238,15 @@ de cuota, lo que se corrigió (`espera_cuota_ms` aparte y un reintento más ante
 multi-intención). Reglas: 92,5% accuracy, **0% de derivaciones equivocadas con confianza**, 0
 confusiones administrativo ↔ proyectos ([reporte](eval/reports/router_reglas_2026-11-02.md)).
 
-**3. Tests** (`pytest -q`): 76 tests sobre tools, policy, cada arista del grafo, idempotencia,
-persistencia entre procesos, auditoría, la suite de evaluación (cada violación se detecta y el gate
-bloquea), el agent loop con un LLM guionado, la API y un flujo contra **PostgreSQL real**
-(`MORA_TEST_DATABASE_URL`).
+**3. Tests** (`pytest -q`): 105 tests (y 2 que se saltean sin Playwright o sin Postgres) sobre tools,
+policy, cada arista del grafo, idempotencia, persistencia entre procesos, auditoría, la suite de
+evaluación (cada violación se detecta y el gate bloquea), el agent loop con un LLM guionado, las
+fallas de facturación, el adaptador de ARCA contra un ARCA simulado, la API, un smoke test de la
+consola en el navegador y un flujo contra **PostgreSQL real** (`MORA_TEST_DATABASE_URL`).
+
+**4. Facturación contra ARCA real** (homologación, 12/12, [detalle](docs/evaluacion.md#facturación-contra-arca-real-homologación-1212)):
+conexión verificada con `mora arca-check`, un rechazo real (10015) manejado como definitivo sin
+emitir nada y la emisión de C-0001-00000001 con CAE dentro de un pedido multiagente.
 
 **Trazabilidad y auditoría**: cada nodo registra latencia, llamadas al modelo, tokens, costo y
 modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` con versión y hash.
@@ -247,10 +254,27 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 > ⚠️ Los casos son sintéticos, escritos por el autor, así que los números son optimistas. Las
 > consultas reales de la clienta se incorporan con la guía de `docs/evaluacion.md`.
 
+## Cobertura de los requisitos del TFI
+
+| # | Requisito | Dónde se ve |
+|---|---|---|
+| 1 | Capacidad agéntica (≥ 2 tools, manejo de errores) | Router con delegación en paralelo y aclaración; 4 agentes con sus tools y agent loop con Gemini ([agentes](docs/agentes.md)); fallas de herramientas en la suite |
+| 2 | Skill reutilizable | `skills/identidad-marca/`, cargada por todos los agentes con *progressive disclosure* |
+| 3 | Estado y memoria | Estado de LangGraph con checkpoints en SQLite o Postgres; conversaciones retomables (pestaña *Traza*) |
+| 4 | Human-in-the-Loop | `interrupt()` antes del ejecutor; aprobar, modificar (nueva versión) o rechazar; 409 ante versiones viejas; ledger de idempotencia |
+| 5 | Integración externa | Gemini, Postgres/Supabase y **facturación electrónica real en la homologación de ARCA** |
+| 6 | Interfaz accesible | Consola web en FastAPI (`mora serve`) y API documentada en `/docs` |
+| 7 | Ejecución reproducible | Este README, `.env.example`, `pyproject.toml`, `docker-compose.yml`, `mora reset-db` y fecha fija (`MORA_HOY`) |
+| 8 | Evidencia de calidad | 35 casos de punta a punta con gate, comparación reglas vs Gemini, 40 casos de router, 105 tests, trazas de tokens, costo y latencia, y auditoría |
+
+Video del recorrido: guion en [`docs/guion_video.md`](docs/guion_video.md).
+
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
 - La **facturación** usa por defecto un simulador con la misma interfaz (comprobantes marcados `MOCK`, sin validez fiscal). Con `MORA_FACTURACION=arca` emite Factura C en la **homologación de ARCA** (ambiente de prueba, sin validez fiscal; probado el 12/12: un rechazo 10015 bien manejado y la emisión de C-0001-00000001 con CAE, ver [plan de 003](specs/003-facturacion-electronica/plan.md)): ver [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) y `mora arca-check`. Producción queda fuera de alcance. Los envíos de mensajes, la publicación de posts y el calendario se registran en la base, no salen a WhatsApp, Instagram ni Google Calendar.
 - El modo **local** decide con reglas; la decisión agéntica con LLM requiere `MORA_LLM=gemini`.
+- Con Gemini el gate queda **bloqueado por latencia** (p95 por caso 37,4 s, umbral 30 s): los casos de varios turnos suman varias llamadas al modelo. Está declarado y no se movió el umbral para que pase.
+- Los casos de evaluación son **sintéticos**, escritos por el autor; las consultas reales de la clienta no llegaron a tiempo y se incorporan con la guía de `docs/evaluacion.md`.
 - **Fuera de alcance**: generación de imágenes (contenidos entrega un *brief* en texto), WhatsApp como canal, RAG, multiusuario y autenticación.
 - `docker compose` está escrito pero no se pudo probar en el entorno de desarrollo.
 
@@ -261,13 +285,13 @@ src/mora/
   consolidacion.py    consolidación de resultados multiagente
   agents/             router + comercial, contenidos, administrativo, proyectos
   tools/              registry + policy + tools por agente
-  integrations/       facturación (interfaz + mock)
+  integrations/       facturación: interfaz, simulador y ARCA (WSAA + WSFEv1)
   llm/  tracing.py    proveedor Gemini, trazas de tokens/costo/latencia
   api.py static/      FastAPI + UI
   schema.sql db.py    esquema SQLite/Postgres
 skills/identidad-marca/   skill reutilizable
 data/seed/                datos de ejemplo
 eval/                     dataset + reportes de evaluación
-tests/                    76 tests
+tests/                    105 tests
 docs/                     arquitectura, agentes, evaluación, plan, contexto del TFI
 ```
