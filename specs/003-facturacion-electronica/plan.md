@@ -35,8 +35,21 @@ consola lo indica.
 `ArcaFacturacion`) con `mora arca-check` y 10 tests contra un ARCA simulado (`tests/test_arca.py`):
 emisión con los datos aprobados, firma CMS, caché y renovación del ticket, rechazo, timeout antes y
 después de emitir, recuperación sin duplicar y datos distintos no adoptados. Certificado de
-homologación y autorización a `wsfe` obtenidos. **Falta la prueba real en la PC del autor** (este
-contenedor no llega a los hosts de ARCA). La evaluación y los tests usan siempre el simulador.
+homologación y autorización a `wsfe` obtenidos.
+
+**Prueba real en homologación (12/12, PC del autor, CUIT de la diseñadora):**
+
+1. `mora arca-check`: clave y certificado pareja, servidores `OK`, ticket de acceso, último
+   comprobante C del punto de venta 1 = 0. No emitió nada.
+2. Rechazo: Factura C a un cliente con CUIT de prueba inventado → **ARCA 10015** (DocNro no
+   registrado). Quedó como `rechazado` (definitivo), sin número consumido; se pudo volver a pedir.
+3. Emisión: Factura C a consumidor final sin identificar (DocTipo 99), dentro de un pedido
+   multiagente (factura + mover hito + aviso) → **C-0001-00000001 con CAE**. Las otras dos
+   operaciones se ejecutaron después.
+
+No se probó contra ARCA real el timeout después de emitir (no se puede provocar a pedido); ese camino
+está cubierto por los tests con ARCA simulado y el caso e2e `falla-timeout-reintento-001`.
+La evaluación y los tests usan siempre el simulador.
 
 ## Technical Context
 

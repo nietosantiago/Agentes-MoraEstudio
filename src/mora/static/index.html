@@ -188,7 +188,7 @@ function renderBandeja() {
   $("#pend-chip").innerHTML = p ? `<span class="pill solid-warn">${p.tipo === "aprobacion" ? "esperando tu decisión" : "esperando aclaración"}</span>` : "";
   if (!p) {
     const r = ultimo.vista.resultado_ejecucion;
-    $("#bandeja").innerHTML = '<div class="empty">Nada pendiente.</div>' + (r.length ? `<div class="sec">Última ejecución</div>` + r.map(x => `<div>${esc(x.tool)} <span class="pill ${clsEfecto(x.estado)}">${esc(x.estado.replaceAll("_", " "))}</span><div class="muted">${esc(x.detalle).slice(0, 160)}</div></div>`).join("") : "");
+    $("#bandeja").innerHTML = '<div class="empty">Nada pendiente.</div>' + (r.length ? `<div class="sec">Última ejecución</div>` + r.map(x => `<div>${esc(x.tool)} <span class="pill ${clsEfecto(x.estado)}">${esc(x.estado.replaceAll("_", " "))}</span><div class="muted">${esc(resumenEjecucion(x))}</div></div>`).join("") : "");
     return;
   }
   if (p.tipo === "aclaracion") {
@@ -268,6 +268,14 @@ function renderHitl() {
 
 // ---------------------------------------------------------------- lo que reciben los clientes
 const SALEN = {enviar_mensaje: "Mensaje", enviar_recordatorio_cobro: "Recordatorio de pago", enviar_presupuesto: "Presupuesto", emitir_factura: "Factura", programar_posts: "Posts programados", agendar_evento: "Invitación de calendario"};
+function resumenEjecucion(x) {  // primero se recorta y después se escapa (si no, quedan entidades cortadas)
+  if (x.tool === "emitir_factura") {  // el detalle viene recortado a 300 caracteres: se leen los campos con regex
+    const campo = k => (String(x.detalle).match(new RegExp(`"${k}": "([^"]*)"`)) || [])[1];
+    const [num, cae, vto, prov] = ["numero", "cae", "cae_vto", "proveedor"].map(campo);
+    if (num && cae) return `Factura ${num} · CAE ${cae}${vto ? " (vence " + vto.replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1") + ")" : ""}${prov ? " · " + prov : ""}${/"recuperado": true/.test(x.detalle) ? " · recuperada sin volver a emitir" : ""}`;
+  }
+  return String(x.detalle || "").slice(0, 160);
+}
 function renderSalidas() {
   const efs = ultimo.eventos.filter(e => e.tipo === "efecto" && e.detalle.estado === "ejecutada");
   const ext = efs.filter(e => SALEN[e.detalle.tool]), intn = efs.filter(e => !SALEN[e.detalle.tool]);
