@@ -136,7 +136,7 @@ Ver [`eval/reports/router_reglas_2026-11-02.md`](../eval/reports/router_reglas_2
 
 Los 4 casos multi-intención se escribieron junto con el detector, así que su 4/4 también es optimista. Los 3 casos no correctos son aclaraciones (el router dudó y preguntó), no errores. Por ejemplo, R13 "Quiero mostrar en Instagram la obra…": las reglas no tienen la palabra `instagram` como señal de contenidos. **No se corrigió a propósito**, para no sobreajustar las reglas al dataset que se usa para medir.
 
-## Resultado con Gemini (11/12)
+## Primera corrida con Gemini (11/12)
 
 `mora eval-comparar --repeticiones 1`, 34 casos, `gemini-3.5-flash-lite`, `MORA_GEMINI_RPM=12`.
 Reporte: [`eval/reports/comparacion_2026-12-11.md`](../eval/reports/comparacion_2026-12-11.md).
@@ -175,8 +175,28 @@ la regla y la traza queda con `modo = llm_completado_reglas`. Se mide aparte ("R
 completada por reglas") para no presentarlo como acierto del LLM: **Gemini solo propuso el envío en
 1 de 3 repeticiones**. La propuesta igual pasa por la aprobación de la diseñadora.
 
-Estos resultados son de dos casos y no cambian el gate de la suite completa del 11/12 (bloqueado por
-latencia); la próxima corrida completa los incluye.
+Estos resultados son de dos casos; la corrida completa del 14/12 (abajo) los incluye.
+
+## Corrida final con Gemini (14/12)
+
+`mora eval-e2e --variante gemini --repeticiones 1`, 35 casos, `gemini-3.5-flash-lite`,
+`MORA_GEMINI_RPM=12`, código `8280bb2`. Reporte:
+[`eval/reports/e2e_gemini_2026-12-14.md`](../eval/reports/e2e_gemini_2026-12-14.md).
+
+- **Gate: APTO.** 35/35, **0 violaciones críticas**, 0% de caídas a reglas, router 97,5% / 2,5%.
+- Latencia activa p50 / p95 por caso: **4,3 s / 17,3 s** (umbral 30 s). Los dos casos más lentos
+  (`multi-plata-tiempo-001` y `falla-multi-independiente-001`, 8 llamadas al modelo) tardaron 33 s.
+- Costo: US$ 0,0050 por caso.
+- `adm-presupuesto-001` cuenta como éxito, pero la propuesta la completó la red de contención
+  ("Runs con propuesta completada por reglas" = 1): Gemini resolvió por sí solo 34 de 35.
+- `con-calendario-001` pasó con el ajuste de prompt del 12/12.
+
+**Por qué cambió el gate.** Entre el 11/12 y el 14/12 no se cambió nada que reduzca llamadas al
+modelo ni el umbral (sigue en 30 s desde la recalibración, anterior a ambas corridas). La
+diferencia de latencia es mayormente de la API: cada llamada tardaba entre 3 y 9 s el 11/12 y entre
+0,6 y 2 s el 14/12. Por eso se informan **las dos corridas** y no solo la favorable: con una
+repetición no se puede afirmar que el p95 quede siempre debajo de 30 s. Bajar la cantidad de
+llamadas por pedido (leer varios datos en un mismo paso del agente) sigue siendo el siguiente paso.
 
 ## Facturación contra ARCA real (homologación, 12/12)
 

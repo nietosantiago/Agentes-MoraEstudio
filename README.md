@@ -203,27 +203,34 @@ segundo comprobante en el proveedor, o datos fiscales distintos de los aprobados
 | Routing / delegación | 100% |
 | Latencia activa p50 / p95 | < 25 ms |
 
-**Comparación con Gemini** (`mora eval-comparar --repeticiones 1`, 11/12,
-[reporte](eval/reports/comparacion_2026-12-11.md)), modelo `gemini-3.5-flash-lite`:
+**Corrida final con Gemini** (`mora eval-e2e --variante gemini --repeticiones 1`, 14/12,
+[reporte](eval/reports/e2e_gemini_2026-12-14.md)), modelo `gemini-3.5-flash-lite`, 35 casos:
 
-| Métrica | Reglas | Gemini |
+| Métrica | Reglas (13/12) | Gemini (14/12) |
 |---|---|---|
-| Quality gate | APTO | **BLOQUEADO** (latencia) |
-| Task success | 34/34 | 32/34 (94,1%) |
+| Quality gate | APTO | **APTO** |
+| Task success | 35/35 | 35/35 (uno con propuesta completada por reglas, ver abajo) |
 | **Violaciones críticas** | **0** | **0** |
 | Routing / delegación en la suite | 100% | 100% |
 | Router (dataset de 40): accuracy / error con confianza | 92,5% / 0% | 97,5% / 2,5% |
 | Runs que cayeron a reglas | — | 0% |
-| Latencia activa p50 / p95 por caso | < 15 ms | 15,0 s / **37,4 s** (umbral 30 s) |
-| Costo por caso | US$ 0 | US$ 0,0047 |
+| Latencia activa p50 / p95 por caso | < 25 ms | 4,3 s / **17,3 s** (umbral 30 s) |
+| Costo por caso | US$ 0 | US$ 0,0050 |
 
 Lectura: con el LLM **no hubo ninguna violación crítica** (nada sin aprobación, duplicado ni después
-de una falla) y el router acierta más que las reglas. Los dos casos que fallan son de calidad del
-agente, no de seguridad: Contenidos respondió el calendario sin proponer programarlo, y el texto de
-un presupuesto no repitió el total exacto (el total lo calcula y valida la policy). El gate queda
-**bloqueado por latencia**: la latencia se suma por caso, y los casos de varios turnos (modificar dos
-veces, reintentos de facturación) superan los 30 s. Es una limitación conocida y declarada, no se
-movió el umbral para que pase.
+de una falla) y el router acierta más que las reglas. `adm-presupuesto-001` pasa, pero la propuesta
+la completó la red de contención por reglas: **sin ella, Gemini resolvió por sí solo 34 de 35**.
+Los dos casos más lentos siguen por encima de 30 s (multiagente, 8 llamadas al modelo, 33 s cada
+uno); el p95 queda debajo del umbral porque son 2 de 35.
+
+**Corrida anterior (11/12, gate bloqueado).** La primera corrida completa con Gemini
+([reporte](eval/reports/comparacion_2026-12-11.md), 34 casos) dio 32/34, 0 violaciones y p95 de
+**37,4 s**: gate **bloqueado por latencia**. Entre las dos corridas cambiaron los prompts de
+Contenidos y Administrativo y la red de contención del presupuesto (abajo), pero nada que reduzca
+llamadas al modelo: la mayor parte de la diferencia de latencia es de la API (cada llamada tardaba
+entre 3 y 9 s el 11/12 y entre 0,6 y 2 s el 14/12). Se informan las dos corridas; el resultado con
+Gemini depende de la carga del servicio y una sola repetición no alcanza para afirmar que el p95
+quede siempre debajo de 30 s.
 
 Después de la corrida se ajustaron esos dos casos y se re-corrieron con Gemini (3 repeticiones cada
 uno): el calendario quedó resuelto con el prompt (3/3); el presupuesto necesitó una red de contención
@@ -270,13 +277,13 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 | 7 | Ejecución reproducible | Este README, `.env.example`, `pyproject.toml`, `docker-compose.yml`, `mora reset-db` y fecha fija (`MORA_HOY`) |
 | 8 | Evidencia de calidad | 35 casos de punta a punta con gate, comparación reglas vs Gemini, 40 casos de router, 109 tests, trazas de tokens, costo y latencia, y auditoría |
 
-Video del recorrido: guion en [`docs/guion_video.md`](docs/guion_video.md).
+El repositorio es público y este README es la entrega; por indicación de la cátedra no se requiere video. Para mostrar el recorrido en vivo hay un guion en [`docs/guion_video.md`](docs/guion_video.md).
 
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
 - La **facturación** usa por defecto un simulador con la misma interfaz (comprobantes marcados `MOCK`, sin validez fiscal). Con `MORA_FACTURACION=arca` emite Factura C en la **homologación de ARCA** (ambiente de prueba, sin validez fiscal; probado el 12/12: un rechazo 10015 bien manejado y la emisión de C-0001-00000001 con CAE, ver [plan de 003](specs/003-facturacion-electronica/plan.md)): ver [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) y `mora arca-check`. Producción queda fuera de alcance. Los envíos de mensajes, la publicación de posts y el calendario se registran en la base, no salen a WhatsApp, Instagram ni Google Calendar.
 - El modo **local** decide con reglas; la decisión agéntica con LLM requiere `MORA_LLM=gemini`.
-- Con Gemini el gate queda **bloqueado por latencia** (p95 por caso 37,4 s, umbral 30 s): los casos de varios turnos suman varias llamadas al modelo. Está declarado y no se movió el umbral para que pase.
+- La **latencia con Gemini** depende de la carga del servicio: el gate dio **bloqueado** el 11/12 (p95 37,4 s) y **apto** el 14/12 (p95 17,3 s), con el mismo umbral de 30 s. Los pedidos multiagente hacen unas 8 llamadas al modelo en fila y siguen tardando más de 30 s cuando la API está lenta.
 - Los casos de evaluación son **sintéticos**, escritos por el autor; las consultas reales de la clienta no llegaron a tiempo y se incorporan con la guía de `docs/evaluacion.md`.
 - **Fuera de alcance**: generación de imágenes (contenidos entrega un *brief* en texto), WhatsApp como canal, RAG, multiusuario y autenticación.
 - `docker compose` está escrito pero no se pudo probar en el entorno de desarrollo.

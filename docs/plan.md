@@ -9,7 +9,7 @@
 
 | # | Feature | Estado | Artefactos | Peso en la rúbrica |
 |---|---|---|---|---|
-| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · corrida con Gemini 11/12 ✅ (gate bloqueado por latencia, declarado) · ajustes verificados 12/12 | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
+| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · corrida con Gemini 11/12 (gate bloqueado por latencia) · ajustes 12/12 · corrida final 14/12 ✅ gate apto | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
 | 002 | Consola de administración y demo (flujo, HITL, traza, evals) | implementada ✅ (3/12) · guion del video ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
 | 003 | Facturación electrónica real (ARCA directo: WSAA + WSFEv1, homologación) | implementada ✅ (12/12) · probada contra ARCA homologación: rechazo 10015 y emisión con CAE | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
 
@@ -30,7 +30,7 @@
 | mié 10/12 | Traza, checkpoints, pestaña Evaluación · plan de 003 | 002 T012–T015 · 003 plan |
 | jue 11/12 | Demo y pulido de la consola · 003 implementación · opcionales (Langfuse, juez LLM) | 002 T016–T018 · 003 · 001 T024–T027 |
 | vie 12/12 | Docker Compose probado en tu PC, README final, capturas | Cierre |
-| sáb 13/12 | Grabar el video (3–5 min) · corrida final del gate | Cierre |
+| sáb 13/12 | Corrida final del gate · presentación de la defensa | Cierre |
 | dom 14/12 | Congelamiento, PR final, tag `v1.0-tfi` | Cierre |
 | 15–16/12 | Margen · carga de la entrega | — |
 
@@ -68,5 +68,5 @@ simulada, documentada) → US5/US4 de la consola. **No se recorta**: 001 US1–U
 | 8. Evidencia de calidad | ✅ Suite e2e + gate + comparación con Gemini · ⚠️ casos sintéticos |
 | Arquitectura B: delegación + consolidación | ✅ |
 | README con las 13 secciones | ✅ actualizado al 13/12, con tabla de cobertura de requisitos |
-| Video 3–5 min | ⏳ 13/12 · guion en [`guion_video.md`](guion_video.md) |
+| Video 3–5 min | No requerido: la cátedra lo exime si el repositorio es accesible con el README completo (14/12). El guion queda en [`guion_video.md`](guion_video.md) |
 | Repositorio accesible + tag `v1.0-tfi` | ⏳ 14/12 |
