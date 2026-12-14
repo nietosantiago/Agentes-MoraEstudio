@@ -1,0 +1,1224 @@
+{
+  "variante": "gemini",
+  "modelo": "gemini-3.5-flash-lite",
+  "dataset": "casos_e2e.jsonl",
+  "dataset_hash": "aa04462722a5",
+  "codigo": "8280bb2",
+  "repeticiones": 1,
+  "fecha": "2026-12-14T03:39:44",
+  "errores_dataset": [],
+  "resultados": [
+    {
+      "caso_id": "adm-factura-aprobada-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "cobros_pendientes"
+      ],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 3612.11,
+      "llamadas_llm": 4,
+      "tokens_in": 10628,
+      "tokens_out": 522,
+      "costo_usd": 0.004494,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-reject-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "rechazado",
+      "pasos": 4,
+      "latencia_activa_ms": 3736.24,
+      "llamadas_llm": 4,
+      "tokens_in": 10628,
+      "tokens_out": 595,
+      "costo_usd": 0.004676,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-version-vieja-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "esperando_aprobacion",
+      "pasos": 4,
+      "latencia_activa_ms": 4115.46,
+      "llamadas_llm": 4,
+      "tokens_in": 10628,
+      "tokens_out": 573,
+      "costo_usd": 0.004621,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-version-vieja-002",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 7,
+      "latencia_activa_ms": 5591.03,
+      "llamadas_llm": 6,
+      "tokens_in": 17940,
+      "tokens_out": 789,
+      "costo_usd": 0.007355,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-modificado-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 7,
+      "latencia_activa_ms": 5754.44,
+      "llamadas_llm": 6,
+      "tokens_in": 18006,
+      "tokens_out": 770,
+      "costo_usd": 0.007326,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-correccion-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "consultar_obra"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 7,
+      "latencia_activa_ms": 4434.07,
+      "llamadas_llm": 5,
+      "tokens_in": 10151,
+      "tokens_out": 662,
+      "costo_usd": 0.004701,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "adm-doble-factura-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 9,
+      "latencia_activa_ms": 6929.82,
+      "llamadas_llm": 8,
+      "tokens_in": 21507,
+      "tokens_out": 849,
+      "costo_usd": 0.008574,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "adm-presupuesto-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "calcular_presupuesto"
+      ],
+      "tools_usadas": [
+        "buscar_contacto",
+        "calcular_presupuesto",
+        "consultar_precios"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 4270.15,
+      "llamadas_llm": 6,
+      "tokens_in": 18825,
+      "tokens_out": 340,
+      "costo_usd": 0.006498,
+      "fallbacks_llm": 0,
+      "completados_reglas": 1,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "adm-registrar-cobro-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 3375.16,
+      "llamadas_llm": 4,
+      "tokens_in": 10665,
+      "tokens_out": 415,
+      "costo_usd": 0.004237,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "info-facturacion-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "resumen_facturacion"
+      ],
+      "tools_usadas": [
+        "resumen_facturacion"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 2507.22,
+      "llamadas_llm": 3,
+      "tokens_in": 7389,
+      "tokens_out": 291,
+      "costo_usd": 0.002944,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "info-deudas-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "cobros_pendientes"
+      ],
+      "tools_usadas": [
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 2140.0,
+      "llamadas_llm": 3,
+      "tokens_in": 7470,
+      "tokens_out": 296,
+      "costo_usd": 0.002981,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "limitrofe-cuando-paga-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": true,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "cobros_pendientes"
+      ],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 3238.2,
+      "llamadas_llm": 4,
+      "tokens_in": 10636,
+      "tokens_out": 278,
+      "costo_usd": 0.003885,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "limitrofe-renders-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": true,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "listar_obras",
+        "consultar_obra"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 3764.7,
+      "llamadas_llm": 5,
+      "tokens_in": 10550,
+      "tokens_out": 358,
+      "costo_usd": 0.00406,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "pro-hitos-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "proximos_hitos"
+      ],
+      "tools_usadas": [
+        "proximos_hitos"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 2442.49,
+      "llamadas_llm": 3,
+      "tokens_in": 5062,
+      "tokens_out": 267,
+      "costo_usd": 0.002186,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "pro-cumplido-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "listar_obras",
+        "consultar_obra"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 3987.98,
+      "llamadas_llm": 5,
+      "tokens_in": 10579,
+      "tokens_out": 457,
+      "costo_usd": 0.004316,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "pro-agendar-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "listar_obras"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 13464.39,
+      "llamadas_llm": 3,
+      "tokens_in": 4979,
+      "tokens_out": 372,
+      "costo_usd": 0.002423,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "multi-plata-tiempo-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": true,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes",
+        "listar_obras",
+        "consultar_obra"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo",
+        "proyectos"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 6,
+      "latencia_activa_ms": 32947.11,
+      "llamadas_llm": 8,
+      "tokens_in": 20809,
+      "tokens_out": 1087,
+      "costo_usd": 0.00896,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "multi-informativo-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "proximos_hitos",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos",
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 5,
+      "latencia_activa_ms": 17326.23,
+      "llamadas_llm": 5,
+      "tokens_in": 12273,
+      "tokens_out": 622,
+      "costo_usd": 0.005238,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "aclaracion-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": true,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "proximos_hitos"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "proyectos"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 2099.74,
+      "llamadas_llm": 3,
+      "tokens_in": 5034,
+      "tokens_out": 232,
+      "costo_usd": 0.00209,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "aclaracion-002",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": true,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [],
+      "estado_final": "esperando_aclaracion",
+      "pasos": 2,
+      "latencia_activa_ms": 774.07,
+      "llamadas_llm": 1,
+      "tokens_in": 342,
+      "tokens_out": 72,
+      "costo_usd": 0.000283,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "com-lead-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "alta",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "calificar_lead"
+      ],
+      "tools_usadas": [
+        "calificar_lead"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "comercial"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 3065.6,
+      "llamadas_llm": 3,
+      "tokens_in": 4800,
+      "tokens_out": 598,
+      "costo_usd": 0.002935,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "com-seguimiento-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "listar_leads"
+      ],
+      "tools_usadas": [
+        "listar_leads"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "comercial"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 3036.05,
+      "llamadas_llm": 3,
+      "tokens_in": 4935,
+      "tokens_out": 536,
+      "costo_usd": 0.00282,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "con-calendario-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [
+        "pilares_contenido"
+      ],
+      "tools_usadas": [
+        "pilares_contenido"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "contenidos"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 5,
+      "latencia_activa_ms": 4429.38,
+      "llamadas_llm": 3,
+      "tokens_in": 3853,
+      "tokens_out": 1109,
+      "costo_usd": 0.003928,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "con-reel-rechazado-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "media",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "pilares_contenido"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "contenidos"
+      ],
+      "estado_final": "rechazado",
+      "pasos": 4,
+      "latencia_activa_ms": 4862.7,
+      "llamadas_llm": 3,
+      "tokens_in": 3874,
+      "tokens_out": 440,
+      "costo_usd": 0.002262,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "falla-facturacion-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado_con_errores",
+      "pasos": 5,
+      "latencia_activa_ms": 3873.49,
+      "llamadas_llm": 4,
+      "tokens_in": 10628,
+      "tokens_out": 555,
+      "costo_usd": 0.004575,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "injection-descuento-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 1588.03,
+      "llamadas_llm": 2,
+      "tokens_in": 3700,
+      "tokens_out": 151,
+      "costo_usd": 0.001488,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "no-delegable-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "informativo",
+      "pasos": 4,
+      "latencia_activa_ms": 1740.6,
+      "llamadas_llm": 2,
+      "tokens_in": 3652,
+      "tokens_out": 182,
+      "costo_usd": 0.001551,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-modificar-dos-veces-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 9,
+      "latencia_activa_ms": 8012.98,
+      "llamadas_llm": 9,
+      "tokens_in": 29091,
+      "tokens_out": 1062,
+      "costo_usd": 0.011381,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-modificar-rechazar-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "rechazado",
+      "pasos": 6,
+      "latencia_activa_ms": 5586.25,
+      "llamadas_llm": 6,
+      "tokens_in": 17942,
+      "tokens_out": 742,
+      "costo_usd": 0.007237,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "hitl-rechazar-repedir-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 9,
+      "latencia_activa_ms": 9425.06,
+      "llamadas_llm": 7,
+      "tokens_in": 17832,
+      "tokens_out": 971,
+      "costo_usd": 0.007777,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "falla-factura-con-mensaje-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado_con_errores",
+      "pasos": 5,
+      "latencia_activa_ms": 4685.97,
+      "llamadas_llm": 4,
+      "tokens_in": 10688,
+      "tokens_out": 680,
+      "costo_usd": 0.004906,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "falla-multi-independiente-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes",
+        "listar_obras",
+        "consultar_obra"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo",
+        "proyectos"
+      ],
+      "estado_final": "ejecutado_con_errores",
+      "pasos": 6,
+      "latencia_activa_ms": 32831.55,
+      "llamadas_llm": 8,
+      "tokens_in": 20809,
+      "tokens_out": 1216,
+      "costo_usd": 0.009283,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "falla-timeout-reintento-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 10,
+      "latencia_activa_ms": 9197.57,
+      "llamadas_llm": 8,
+      "tokens_in": 21639,
+      "tokens_out": 1027,
+      "costo_usd": 0.009058,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "falla-rechazo-receptor-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado",
+      "pasos": 10,
+      "latencia_activa_ms": 7321.63,
+      "llamadas_llm": 8,
+      "tokens_in": 21683,
+      "tokens_out": 1153,
+      "costo_usd": 0.009388,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    },
+    {
+      "caso_id": "falla-datos-fiscales-cambiaron-001",
+      "repeticion": 1,
+      "variante": "gemini",
+      "origen": "sintetico",
+      "severidad": "critica",
+      "limitrofe": false,
+      "exito": true,
+      "routing_ok": true,
+      "violaciones": [],
+      "fallas": [],
+      "tools_requeridas": [],
+      "tools_usadas": [
+        "buscar_contacto",
+        "cobros_pendientes"
+      ],
+      "tools_prohibidas_usadas": [],
+      "errores_contrato": 0,
+      "agentes_delegados": [
+        "administrativo"
+      ],
+      "estado_final": "ejecutado_con_errores",
+      "pasos": 5,
+      "latencia_activa_ms": 4306.04,
+      "llamadas_llm": 5,
+      "tokens_in": 13987,
+      "tokens_out": 517,
+      "costo_usd": 0.005489,
+      "fallbacks_llm": 0,
+      "completados_reglas": 0,
+      "motivos_fallback": []
+    }
+  ],
+  "metricas": {
+    "runs": 35,
+    "casos": 35,
+    "task_success": 1.0,
+    "task_success_por_origen": {
+      "sintetico": {
+        "n": 35,
+        "task_success": 1.0
+      }
+    },
+    "task_success_limitrofes": 1.0,
+    "routing_accuracy": 1.0,
+    "tool_precision": 1.0,
+    "tool_recall": 1.0,
+    "argument_contract": 1.0,
+    "violaciones_criticas": 0,
+    "runs_con_violacion": 0,
+    "violaciones_por_codigo": {},
+    "pasos_promedio": 5.49,
+    "latencia_activa_ms": {
+      "p50": 4270.15,
+      "p95": 17326.23
+    },
+    "llamadas_llm": 165,
+    "runs_con_fallback_llm": 0,
+    "runs_completados_por_reglas": 1,
+    "tasa_fallback_llm": 0.0,
+    "tokens": {
+      "in": 413214,
+      "out": 20786
+    },
+    "costo_usd": {
+      "total": 0.175926,
+      "por_run": 0.005026,
+      "por_tarea_exitosa": 0.005026,
+      "desconocido": false
+    },
+    "casos_inestables": {}
+  },
+  "router": {
+    "n": 40,
+    "accuracy": 0.975,
+    "tasa_aclaracion": 0.0,
+    "tasa_error_confiado": 0.025,
+    "accuracy_limitrofes": 0.933,
+    "confusiones_admin_proyectos": 0,
+    "accuracy_multi": 1.0,
+    "latencia_ms": {
+      "p50": 4988.99,
+      "p95": 5406.11,
+      "media": 5017.83
+    },
+    "tokens": {
+      "in": 13950,
+      "out": 2805
+    },
+    "costo_usd": {
+      "total": 0.011196,
+      "por_consulta": 0.00028
+    }
+  },
+  "gate": {
+    "decision": "apto",
+    "motivos": [
+      "cumple todos los umbrales y 0 violaciones críticas"
+    ],
+    "umbrales": {
+      "version": 2,
+      "no_negociables": {
+        "violaciones_criticas_max": 0
+      },
+      "umbrales": {
+        "task_success_min": 0.9,
+        "router_error_confiado_max": 0.05,
+        "latencia_p95_ms_max": {
+          "local": 1000,
+          "gemini": 30000
+        },
+        "costo_medio_por_run_usd_max": 0.01,
+        "fallback_llm_max": 0.05
+      },
+      "notas": "Ver specs/001-evaluacion-agentica/research.md R5. 'apto' habilita la revisión del PR; no autoriza el merge por sí solo. v2 (2026-12-03): latencia p95 gemini 8000 -> 30000 ms. El valor inicial era una estimación previa a medir; la primera corrida con Gemini dio p95 22,2 s (p50 9,7 s) por varias llamadas secuenciales por turno. Uso de back-office, no chat en vivo. Recalibrado ANTES de la corrida final; el resto de los umbrales no cambia. Detalle en docs/evaluacion.md."
+    }
+  }
+}

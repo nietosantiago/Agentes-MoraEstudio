@@ -9,7 +9,7 @@
 
 | # | Feature | Estado | Artefactos | Peso en la rúbrica |
 |---|---|---|---|---|
-| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · corrida con Gemini 11/12 ✅ (gate bloqueado por latencia, declarado) · ajustes verificados 12/12 | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
+| 001 | Evaluación agéntica e2e + quality gate + reglas vs Gemini | implementada ✅ · corrida con Gemini 11/12 (gate bloqueado por latencia) · ajustes 12/12 · corrida final 14/12 ✅ gate apto | [`specs/001-evaluacion-agentica/`](../specs/001-evaluacion-agentica/) | Evaluación y trazabilidad 20% · diseño agéntico 25% |
 | 002 | Consola de administración y demo (flujo, HITL, traza, evals) | implementada ✅ (3/12) · guion del video ✅ | [`specs/002-consola-demo/`](../specs/002-consola-demo/) | End-to-end 30% · presentación 10% |
 | 003 | Facturación electrónica real (ARCA directo: WSAA + WSFEv1, homologación) | implementada ✅ (12/12) · probada contra ARCA homologación: rechazo 10015 y emisión con CAE | [`specs/003-facturacion-electronica/`](../specs/003-facturacion-electronica/) | Integración externa |
 
