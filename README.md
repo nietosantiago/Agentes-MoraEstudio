@@ -270,7 +270,7 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 | 7 | Ejecución reproducible | Este README, `.env.example`, `pyproject.toml`, `docker-compose.yml`, `mora reset-db` y fecha fija (`MORA_HOY`) |
 | 8 | Evidencia de calidad | 35 casos de punta a punta con gate, comparación reglas vs Gemini, 40 casos de router, 109 tests, trazas de tokens, costo y latencia, y auditoría |
 
-Video del recorrido: guion en [`docs/guion_video.md`](docs/guion_video.md).
+El repositorio es público y este README es la entrega; por indicación de la cátedra no se requiere video. Para mostrar el recorrido en vivo hay un guion en [`docs/guion_video.md`](docs/guion_video.md).
 
 ## Limitaciones
 - Los datos de `data/seed/` y los valores de la skill de marca son **de ejemplo**, a reemplazar por el material real de la clienta.
