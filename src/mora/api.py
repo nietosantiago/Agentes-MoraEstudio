@@ -18,6 +18,7 @@ from pydantic import BaseModel
 
 from .config import ROOT
 from .contracts import AGENTES, DecisionHumana
+from .datos import ClienteNuevo, DatoInvalido, ObraNueva, crear_cliente, crear_obra
 from .service import Conflicto, MoraService
 
 STATIC = Path(__file__).with_name("static")
@@ -87,9 +88,29 @@ def create_app(service: MoraService | None = None, eval_dir: Path | None = None)
                 "facturacion": svc.deps.facturacion.name, "hoy": s.hoy.isoformat()}
 
     # ------------------------------------------------------------ conversaciones
-    @app.get("/api/clientes", tags=["conversaciones"])
+    @app.get("/api/clientes", tags=["datos del estudio"])
     def clientes():
-        return svc.deps.db.query("SELECT id, nombre, ciudad FROM clientes ORDER BY nombre")
+        return svc.deps.db.query("SELECT id, nombre, ciudad, email, telefono, canal_preferido, cuit, condicion_iva "
+                                 "FROM clientes ORDER BY nombre")
+
+    @app.post("/api/clientes", tags=["datos del estudio"], status_code=201)
+    def alta_cliente(body: ClienteNuevo):
+        try:
+            return crear_cliente(svc.deps.db, body)
+        except DatoInvalido as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/obras", tags=["datos del estudio"])
+    def obras():
+        return svc.deps.db.query("SELECT o.*, c.nombre AS cliente FROM obras o LEFT JOIN clientes c "
+                                 "ON c.id = o.cliente_id ORDER BY o.id")
+
+    @app.post("/api/obras", tags=["datos del estudio"], status_code=201)
+    def alta_obra(body: ObraNueva):
+        try:
+            return crear_obra(svc.deps.db, body)
+        except DatoInvalido as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     @app.get("/api/conversaciones", tags=["conversaciones"])
     def conversaciones():
