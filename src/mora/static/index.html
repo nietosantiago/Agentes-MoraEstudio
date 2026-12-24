@@ -200,13 +200,19 @@ async function init() {
   try {
     const s = await api("/api/salud");
     $("#salud").textContent = `LLM: ${s.llm === "gemini" ? "Gemini · " + s.modelo : "reglas (modo local)"} · DB: ${s.db} · umbral router ${s.umbral_router} · ${s.marca} · facturación: ${s.facturacion} · hoy ${s.hoy}`;
+    window._prod = s.entorno === "produccion";
   } catch (e) { $("#salud").textContent = "Sin conexión con la API: " + e.message; }
   await cargarClientes();
-  for (const [i, p] of (await api("/api/demo/pedidos")).entries())
-    $("#demo").insertAdjacentHTML("beforeend", `<option value="${i}" title="${esc(p.que_muestra)}">${esc(p.titulo)}</option>`);
-  window._pedidos = await api("/api/demo/pedidos");
+  if (window._prod) {  // en producción no hay datos de demo ni evaluación (la API responde 404)
+    for (const sel of ["#demo", "#reset", '.tab[data-tab="eval"]']) $(sel).hidden = true;
+    $("#chat").innerHTML = '<div class="empty">Escribí tu pedido.</div>';
+  } else {
+    window._pedidos = await api("/api/demo/pedidos");
+    for (const [i, p] of window._pedidos.entries())
+      $("#demo").insertAdjacentHTML("beforeend", `<option value="${i}" title="${esc(p.que_muestra)}">${esc(p.titulo)}</option>`);
+  }
   grafo = await api("/api/grafo");
-  await lista(); renderFlujo(); renderEval();
+  await lista(); renderFlujo(); if (!window._prod) renderEval();
 }
 async function lista() {
   const cs = await api("/api/conversaciones");

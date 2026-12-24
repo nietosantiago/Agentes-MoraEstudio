@@ -252,6 +252,8 @@ def main(argv: list[str] | None = None) -> None:
         from .db import Database
 
         s = load_settings()
+        if s.produccion:
+            raise SystemExit("reset-db borra todos los datos: no se ejecuta con MORA_ENTORNO=produccion.")
         db = Database(s)
         db.init_schema()
         db.reset()

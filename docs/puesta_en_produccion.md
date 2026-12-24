@@ -11,7 +11,8 @@ en orden de prioridad.
 | 3 | **Facturación en producción** | Con el CUIT de la diseñadora: punto de venta para web services, certificado de producción y autorización a `wsfe`. En el código, habilitar `MORA_ARCA_AMBIENTE=produccion` (hoy bloqueado a propósito) y probar con una factura real de monto bajo. | 1 día + trámite |
 | 4 | **Envíos reales** | Hoy los mensajes, posts y eventos se registran en la base pero no salen. Conectar e-mail (lo más simple), Google Calendar e Instagram; WhatsApp Business requiere aprobación de Meta (semanas). | 1–3 días por canal |
 | 5 | **Dónde corre** | Hoy corre en una PC (`localhost`). Para usarlo desde el celular o sin depender de esa PC: un servidor en la nube con base Postgres (por ejemplo Supabase) y copias de seguridad. | 1–2 días |
-| 6 | **Usuario y contraseña** | ✅ Hecho: `MORA_AUTH=1`, usuarios por CLI, roles `admin` y `estudio` (ver README, "Acceso con usuario"). Falta activar `MORA_COOKIE_SECURE=1` al publicarlo detrás de HTTPS. | — |
+| 5b | **Modo producción** | ✅ Hecho: `MORA_ENTORNO=produccion` apaga demo, evaluación y documentación de la API por la web, arranca sin datos de ejemplo y exige login. Ojo: la lista de precios (`servicios`) todavía no tiene pantalla de carga. | — |
+| 6 | **Usuario y contraseña** | ✅ Hecho: `MORA_AUTH=1`, usuarios por CLI, roles `admin` y `estudio` (ver README, "Acceso con usuario"). En producción la cookie segura (HTTPS) se activa sola. | — |
 | 7 | **Evaluación con consultas reales** | Los 35 casos son sintéticos. Con 30–40 pedidos reales de la diseñadora se mide de verdad y se ajustan los prompts. | 1 día |
 | 8 | **Latencia** | Con Gemini, los pedidos de varios pasos tardan 10–40 s. Mejoras posibles en `docs/evaluacion.md`. | 1–2 días |
 

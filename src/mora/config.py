@@ -36,6 +36,12 @@ class Settings:
     auth: bool = False
     cookie_secure: bool = False              # True detrás de HTTPS (siempre en producción)
     sesion_horas: float = 12
+    # "produccion" apaga lo de demo y evaluación, no carga datos de ejemplo y exige MORA_AUTH=1
+    entorno: str = "desarrollo"
+
+    @property
+    def produccion(self) -> bool:
+        return self.entorno == "produccion"
 
     @property
     def es_postgres(self) -> bool:
@@ -52,7 +58,10 @@ def _si(v: str) -> bool:
 
 def load_settings(**overrides) -> Settings:
     load_dotenv(ROOT / ".env")
-    hoy = os.getenv("MORA_HOY") or ""
+    entorno = (os.getenv("MORA_ENTORNO") or "desarrollo").strip().lower()
+    entorno = "produccion" if entorno in ("produccion", "producción", "production", "prod") else "desarrollo"
+    hoy = "" if entorno == "produccion" else (os.getenv("MORA_HOY") or "")  # en producción la fecha es siempre la real
+    secure = os.getenv("MORA_COOKIE_SECURE")
     runtime = os.getenv("MORA_RUNTIME_DIR") or "data/runtime"
     values = dict(
         llm=os.getenv("MORA_LLM", "local"),
@@ -71,7 +80,8 @@ def load_settings(**overrides) -> Settings:
         arca_key=os.getenv("MORA_ARCA_KEY", "").strip().strip('"'),
         arca_pto_vta=int(os.getenv("MORA_ARCA_PTO_VTA", "1") or 1),
         auth=_si(os.getenv("MORA_AUTH", "")),
-        cookie_secure=_si(os.getenv("MORA_COOKIE_SECURE", "")),
+        cookie_secure=_si(secure) if secure not in (None, "") else entorno == "produccion",
+        entorno=entorno,
         sesion_horas=float(os.getenv("MORA_SESION_HORAS", "12") or 12),
     )
     values.update(overrides)

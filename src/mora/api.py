@@ -51,6 +51,7 @@ class Ingreso(BaseModel):
 RUTAS_PUBLICAS = {"/login", "/health/live", "/health/ready", "/api/auth/login", "/favicon.ico"}
 SOLO_ADMIN = {("POST", "/api/demo/reset"), ("POST", "/api/eval/corridas"),
               ("GET", "/docs"), ("GET", "/redoc"), ("GET", "/openapi.json"), ("GET", "/docs/oauth2-redirect")}
+SOLO_DESARROLLO = ("/api/demo/", "/api/eval/")  # en producción responden 404
 FALLOS_POR_IP = 20                            # intentos fallidos de ingreso por IP cada 15 minutos
 
 
@@ -65,8 +66,13 @@ def _resumen_reporte(path: Path) -> dict:
 
 
 def create_app(service: MoraService | None = None, eval_dir: Path | None = None) -> FastAPI:
-    app = FastAPI(title="Mora Estudio — sistema multiagente", version="0.3.0")
     svc = service or MoraService()
+    prod = svc.deps.settings.produccion
+    if prod and not svc.deps.settings.auth:
+        raise RuntimeError("MORA_ENTORNO=produccion exige MORA_AUTH=1: sin login cualquiera con la URL vería "
+                           "los datos del estudio. Creá los usuarios con `mora usuario-crear` y activá MORA_AUTH.")
+    app = FastAPI(title="Mora Estudio — sistema multiagente", version="0.3.0",
+                  **({"docs_url": None, "redoc_url": None, "openapi_url": None} if prod else {}))
     app.state.svc = svc
     eval_dir = eval_dir or ROOT / "eval"
     corridas: dict[str, dict] = {}
@@ -78,6 +84,8 @@ def create_app(service: MoraService | None = None, eval_dir: Path | None = None)
     @app.middleware("http")
     async def exigir_sesion(request: Request, call_next):
         request.state.usuario = None
+        if prod and request.url.path.startswith(SOLO_DESARROLLO):
+            return JSONResponse(status_code=404, content={"detail": "no disponible en producción"})
         if not s.auth:
             return await call_next(request)
         path, metodo = request.url.path, request.method
@@ -162,7 +170,7 @@ def create_app(service: MoraService | None = None, eval_dir: Path | None = None)
         return {"ok": True, "llm": s.llm, "modelo": s.gemini_model if s.llm == "gemini" else "reglas",
                 "db": svc.deps.db.kind, "umbral_router": s.umbral_router,
                 "marca": f"{svc.deps.marca.name}@{svc.deps.marca.version}", "agentes": list(AGENTES),
-                "facturacion": svc.deps.facturacion.name, "hoy": s.hoy.isoformat()}
+                "facturacion": svc.deps.facturacion.name, "hoy": s.hoy.isoformat(), "entorno": s.entorno}
 
     # ------------------------------------------------------------ conversaciones
     @app.get("/api/clientes", tags=["datos del estudio"])

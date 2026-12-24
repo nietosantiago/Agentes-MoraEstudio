@@ -124,8 +124,9 @@ cp .env.example .env
 | `MORA_HOY` | hoy | Fecha de referencia. Usar `2026-11-02` con los datos de ejemplo (dejar vacío si se factura contra ARCA) |
 | `MORA_FACTURACION` | `mock` | `mock` = simulador · `arca` = Factura C en la homologación de ARCA |
 | `MORA_ARCA_CUIT` / `CERT` / `KEY` / `PTO_VTA` | — / — / — / 1 | CUIT del emisor y **rutas** locales al certificado y la clave de homologación (nunca su contenido). Trámite en el [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) |
+| `MORA_ENTORNO` | `desarrollo` | `produccion` = sin datos de demo, sin evaluación ni documentación de la API por la web, base sin datos de ejemplo, `MORA_HOY` ignorado, cookie segura y login obligatorio (ver [Modo producción](#modo-producción)) |
 | `MORA_AUTH` | `0` | `1` = la consola y la API piden usuario y contraseña (ver [Acceso con usuario](#acceso-con-usuario)) |
-| `MORA_COOKIE_SECURE` / `MORA_SESION_HORAS` | `0` / `12` | Cookie de sesión solo por HTTPS (poner `1` al publicarlo) · horas que dura una sesión |
+| `MORA_COOKIE_SECURE` / `MORA_SESION_HORAS` | según entorno / `12` | Cookie de sesión solo por HTTPS (por defecto activa en producción) · horas que dura una sesión |
 
 El repositorio no contiene credenciales; `.env` está en `.gitignore`.
 
@@ -166,6 +167,15 @@ mora usuario-crear mora --nombre "Mora" --rol estudio
 - **Contraseñas:** mínimo 10 caracteres, guardadas con scrypt y sal (nunca en claro). Cinco intentos fallidos seguidos bloquean al usuario 15 minutos, y hay un límite de intentos por IP.
 - **Sesión:** cookie `HttpOnly` y `SameSite=Lax`; la base guarda solo el hash del token. Un `POST` que viene de otro sitio se rechaza.
 - **Auditoría:** con login, cada decisión queda registrada con el usuario que la tomó.
+
+### Modo producción
+Con `MORA_ENTORNO=produccion` la app queda lista para el uso real:
+
+- **Apaga lo de demo y evaluación:** `/api/demo/*` y `/api/eval/*` responden 404 (también para el admin), la documentación de la API (`/docs`, `/redoc`, `/openapi.json`) no se sirve, y la consola oculta *Pedidos de demo*, *Reiniciar datos* y la pestaña *Evaluación*.
+- **No carga datos de ejemplo:** la base arranca vacía y se completa con los datos reales del estudio.
+- **Protege los datos:** no arranca sin `MORA_AUTH=1`, `mora reset-db` se niega a correr, `MORA_HOY` se ignora (las facturas siempre llevan la fecha real) y la cookie de sesión exige HTTPS.
+
+La evaluación se sigue corriendo por terminal (`mora eval-e2e`), que usa su propia base temporal.
 
 `mora chat` es la conversación por terminal. `docker compose` levanta la app y un Postgres (sin probar en este entorno). `mora reset-db` vuelve la base a los datos de ejemplo.
 
