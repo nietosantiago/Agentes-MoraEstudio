@@ -6,6 +6,8 @@
   mora eval-e2e                  # suite de punta a punta + quality gate (variante de MORA_LLM)
   mora eval-comparar             # reglas vs Gemini sobre los mismos casos
   mora reset-db                  # vuelve la base a los datos de ejemplo
+  mora usuario-crear mora --nombre "Mora" --rol estudio   # usuarios de la consola (MORA_AUTH=1)
+  mora usuario-clave mora | usuario-listar | usuario-desactivar mora | usuario-activar mora
 """
 from __future__ import annotations
 
@@ -46,6 +48,66 @@ def _chat(cliente: str | None) -> None:
             v = svc.decidir(th, {"decision": d, "accion_hash": p["accion_hash"], "correccion": corr})
         r = v["resumen_turno"]
         print(f"   (traza: {' → '.join(r['nodos'])} · {r['latencia_ms']} ms · {r['tokens_in']}/{r['tokens_out']} tok · US$ {r['costo_usd']})")
+
+
+def _pedir_clave(usuario: str) -> str:
+    """Contraseña por teclado (no queda en el historial). Sin terminal: MORA_CLAVE_NUEVA."""
+    import getpass
+    import os
+    import sys
+
+    from .auth import ClaveInvalida, validar_clave_nueva
+
+    if not sys.stdin.isatty():
+        clave = os.environ.get("MORA_CLAVE_NUEVA", "")
+        if not clave:
+            raise SystemExit("Sin terminal interactiva: pasá la contraseña en la variable MORA_CLAVE_NUEVA.")
+        return clave
+    while True:
+        clave = getpass.getpass(f"Contraseña para {usuario}: ")
+        try:
+            validar_clave_nueva(clave, usuario)
+        except ClaveInvalida as exc:
+            print(f"  {exc}.")
+            continue
+        if getpass.getpass("Repetila: ") == clave:
+            return clave
+        print("  No coinciden, probá de nuevo.")
+
+
+def _usuarios(a) -> int:
+    from . import auth
+    from .db import Database
+
+    s = load_settings()
+    db = Database(s)
+    db.init_schema()
+    try:
+        if a.cmd == "usuario-crear":
+            u = auth.crear_usuario(db, a.usuario, _pedir_clave(a.usuario.strip().lower()), a.nombre, a.rol)
+            print(f"Usuario creado: {u.usuario} ({u.rol}) en la base {db.kind}.")
+            if not s.auth:
+                print("Aviso: MORA_AUTH está apagado; la consola no pide usuario hasta que pongas MORA_AUTH=1.")
+        elif a.cmd == "usuario-clave":
+            auth.cambiar_clave(db, a.usuario, _pedir_clave(a.usuario.strip().lower()))
+            print("Contraseña cambiada. Se cerraron las sesiones abiertas de ese usuario.")
+        elif a.cmd in ("usuario-desactivar", "usuario-activar"):
+            auth.activar(db, a.usuario, a.cmd == "usuario-activar")
+            print(f"Usuario {a.usuario} {'activado' if a.cmd == 'usuario-activar' else 'desactivado'}.")
+        else:
+            filas = auth.listar(db)
+            if not filas:
+                print("No hay usuarios. Creá uno con: mora usuario-crear <usuario> --rol admin")
+            for f in filas:
+                estado = "activo" if f["activo"] else "desactivado"
+                if f["bloqueado_hasta"]:
+                    estado += f", bloqueado hasta {f['bloqueado_hasta']}"
+                print(f"{f['usuario']:<16} {f['rol']:<8} {estado:<12} {f['nombre'] or ''}"
+                      f"  último ingreso: {f['ultimo_ingreso'] or 'nunca'}")
+    except (ValueError, auth.ClaveInvalida) as exc:
+        print(f"Error: {exc}")
+        return 1
+    return 0
 
 
 def _variante(nombre: str, s):
@@ -157,6 +219,11 @@ def main(argv: list[str] | None = None) -> None:
         if nombre == "eval-e2e":
             p.add_argument("--variante", choices=["local", "gemini"], default=None)
     sub.add_parser("reset-db")
+    p = sub.add_parser("usuario-crear", help="crea un usuario de la consola (pide la contraseña)")
+    p.add_argument("usuario"); p.add_argument("--nombre", default=""); p.add_argument("--rol", choices=["admin", "estudio"], default="estudio")
+    for nombre in ("usuario-clave", "usuario-desactivar", "usuario-activar"):
+        sub.add_parser(nombre).add_argument("usuario")
+    sub.add_parser("usuario-listar")
     sub.add_parser("arca-check", help="verifica certificado, ticket y conexión con ARCA sin emitir nada")
     a = ap.parse_args(argv)
 
@@ -177,6 +244,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"\nGuardado: {pm} y {pj}")
     elif a.cmd in ("eval-e2e", "eval-comparar"):
         raise SystemExit(_eval(a))
+    elif a.cmd.startswith("usuario-"):
+        raise SystemExit(_usuarios(a))
     elif a.cmd == "arca-check":
         raise SystemExit(_arca_check())
     elif a.cmd == "reset-db":

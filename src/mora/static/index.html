@@ -94,6 +94,7 @@ dialog#datos::backdrop{background:rgba(0,0,0,.35)}
   <button id="abrir-datos" title="Cargar clientes y obras del estudio">Clientes y obras</button>
   <button id="reset" title="Vuelve la base a los datos de ejemplo">Reiniciar datos</button>
   <button id="guardar" disabled title="Descarga mensajes, decisiones, efectos y traza">Guardar conversación</button>
+  <span id="sesion" hidden><span class="meta" id="quien"></span> <button id="salir">Salir</button></span>
 </header>
 <dialog id="datos" aria-labelledby="datos-tit">
   <div class="dhead"><b id="datos-tit">Clientes y obras</b><button id="cerrar-datos" aria-label="Cerrar">✕</button></div>
@@ -171,6 +172,7 @@ async function api(path, opts = {}) {
   const r = await fetch(path, {headers: {"Content-Type": "application/json"}, ...opts});
   const ct = r.headers.get("content-type") || "";
   const body = ct.includes("json") ? await r.json() : await r.text();
+  if (r.status === 401 && path !== "/api/auth/yo") { location.href = "/login?next=" + encodeURIComponent(location.pathname); throw new Error("sesión vencida"); }
   if (!r.ok) {
     const det = Array.isArray(body.detail)  // 422 de validación: lista de errores por campo
       ? body.detail.map(d => `${d.loc?.slice(-1)[0] === "body" ? "" : (d.loc?.slice(-1)[0] || "") + ": "}${String(d.msg).replace(/^Value error, /, "")}`).join(" · ")
@@ -187,6 +189,14 @@ function aviso(msg, tipo = "bad") {
 
 // ---------------------------------------------------------------- carga inicial
 async function init() {
+  try {
+    const yo = await api("/api/auth/yo");
+    if (yo.usuario) {
+      $("#quien").textContent = `${yo.usuario.nombre} · ${yo.usuario.rol === "admin" ? "administrador" : "estudio"}`;
+      $("#sesion").hidden = false;
+      if (yo.usuario.rol !== "admin") $("#reset").hidden = true;  // la API igual lo rechaza
+    }
+  } catch (e) { if (e.message === "sesión vencida") return; }
   try {
     const s = await api("/api/salud");
     $("#salud").textContent = `LLM: ${s.llm === "gemini" ? "Gemini · " + s.modelo : "reglas (modo local)"} · DB: ${s.db} · umbral router ${s.umbral_router} · ${s.marca} · facturación: ${s.facturacion} · hoy ${s.hoy}`;
@@ -455,6 +465,7 @@ $("#demo").onchange = async () => {
   const {thread_id} = await api("/api/conversaciones", {method: "POST", body: JSON.stringify({cliente_id: p.cliente_id, titulo: p.titulo})});
   actual = thread_id; $("#guardar").disabled = false; aviso("Demo: " + p.que_muestra, "ok"); await enviar(p.texto);
 };
+$("#salir").onclick = async () => { await api("/api/auth/logout", {method: "POST"}).catch(() => {}); location.href = "/login"; };
 $("#reset").onclick = async () => { if (!confirm("¿Volver la base a los datos de ejemplo? Se borran las conversaciones.")) return; await api("/api/demo/reset", {method: "POST"}); actual = null; location.reload(); };
 // ---------------------------------------------------------------- clientes y obras (alta de datos del estudio)
 const COND = {consumidor_final: "Consumidor final", monotributo: "Monotributo", responsable_inscripto: "Resp. inscripto"};

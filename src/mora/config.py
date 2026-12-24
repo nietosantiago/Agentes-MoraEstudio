@@ -32,6 +32,10 @@ class Settings:
     arca_cert: str = ""
     arca_key: str = ""
     arca_pto_vta: int = 1
+    # Acceso: con auth=True la consola y la API piden usuario y contraseña (usuarios por `mora usuario-crear`)
+    auth: bool = False
+    cookie_secure: bool = False              # True detrás de HTTPS (siempre en producción)
+    sesion_horas: float = 12
 
     @property
     def es_postgres(self) -> bool:
@@ -40,6 +44,10 @@ class Settings:
     @property
     def sqlite_path(self) -> Path:
         return self.runtime_dir / "estudio.sqlite"
+
+
+def _si(v: str) -> bool:
+    return v.strip().lower() in ("1", "true", "si", "sí", "yes", "on")
 
 
 def load_settings(**overrides) -> Settings:
@@ -62,6 +70,9 @@ def load_settings(**overrides) -> Settings:
         arca_cert=os.getenv("MORA_ARCA_CERT", "").strip().strip('"'),
         arca_key=os.getenv("MORA_ARCA_KEY", "").strip().strip('"'),
         arca_pto_vta=int(os.getenv("MORA_ARCA_PTO_VTA", "1") or 1),
+        auth=_si(os.getenv("MORA_AUTH", "")),
+        cookie_secure=_si(os.getenv("MORA_COOKIE_SECURE", "")),
+        sesion_horas=float(os.getenv("MORA_SESION_HORAS", "12") or 12),
     )
     values.update(overrides)
     return Settings(**values)

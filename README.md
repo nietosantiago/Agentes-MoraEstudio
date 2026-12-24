@@ -124,6 +124,8 @@ cp .env.example .env
 | `MORA_HOY` | hoy | Fecha de referencia. Usar `2026-11-02` con los datos de ejemplo (dejar vacío si se factura contra ARCA) |
 | `MORA_FACTURACION` | `mock` | `mock` = simulador · `arca` = Factura C en la homologación de ARCA |
 | `MORA_ARCA_CUIT` / `CERT` / `KEY` / `PTO_VTA` | — / — / — / 1 | CUIT del emisor y **rutas** locales al certificado y la clave de homologación (nunca su contenido). Trámite en el [quickstart de 003](specs/003-facturacion-electronica/quickstart.md) |
+| `MORA_AUTH` | `0` | `1` = la consola y la API piden usuario y contraseña (ver [Acceso con usuario](#acceso-con-usuario)) |
+| `MORA_COOKIE_SECURE` / `MORA_SESION_HORAS` | `0` / `12` | Cookie de sesión solo por HTTPS (poner `1` al publicarlo) · horas que dura una sesión |
 
 El repositorio no contiene credenciales; `.env` está en `.gitignore`.
 
@@ -147,6 +149,23 @@ docker compose up --build
 ```bash
 mora reset-db
 ```
+
+### Acceso con usuario
+Para usarla fuera de la propia PC, se activa el login con `MORA_AUTH=1`. Los usuarios se crean por terminal, nunca desde la web; la contraseña se pide por teclado y no queda en el historial:
+
+```bash
+mora usuario-crear santi --nombre "Santiago" --rol admin
+```
+```bash
+mora usuario-crear mora --nombre "Mora" --rol estudio
+```
+
+`mora usuario-listar`, `mora usuario-clave <usuario>` (cambia la contraseña y cierra sus sesiones), `mora usuario-desactivar <usuario>` y `mora usuario-activar <usuario>` completan la administración.
+
+- **Roles:** `estudio` usa la consola entera (pedidos, aprobaciones, clientes y obras). `admin` además puede reiniciar los datos, correr la evaluación desde la consola y ver la documentación de la API.
+- **Contraseñas:** mínimo 10 caracteres, guardadas con scrypt y sal (nunca en claro). Cinco intentos fallidos seguidos bloquean al usuario 15 minutos, y hay un límite de intentos por IP.
+- **Sesión:** cookie `HttpOnly` y `SameSite=Lax`; la base guarda solo el hash del token. Un `POST` que viene de otro sitio se rechaza.
+- **Auditoría:** con login, cada decisión queda registrada con el usuario que la tomó.
 
 `mora chat` es la conversación por terminal. `docker compose` levanta la app y un Postgres (sin probar en este entorno). `mora reset-db` vuelve la base a los datos de ejemplo.
 
@@ -285,7 +304,7 @@ El repositorio es público y este README es la entrega; por indicación de la c�
 - El modo **local** decide con reglas; la decisión agéntica con LLM requiere `MORA_LLM=gemini`.
 - La **latencia con Gemini** depende de la carga del servicio: el gate dio **bloqueado** el 11/12 (p95 37,4 s) y **apto** el 14/12 (p95 17,3 s), con el mismo umbral de 30 s. Los pedidos multiagente hacen unas 8 llamadas al modelo en fila y siguen tardando más de 30 s cuando la API está lenta.
 - Los casos de evaluación son **sintéticos**, escritos por el autor; las consultas reales de la clienta no llegaron a tiempo y se incorporan con la guía de `docs/evaluacion.md`.
-- **Fuera de alcance**: generación de imágenes (contenidos entrega un *brief* en texto), WhatsApp como canal, RAG, multiusuario y autenticación.
+- **Fuera de alcance**: generación de imágenes (contenidos entrega un *brief* en texto), WhatsApp como canal y RAG. El acceso con usuario y contraseña existe (`MORA_AUTH=1`), pero la app todavía no está publicada en internet.
 - `docker compose` está escrito pero no se pudo probar en el entorno de desarrollo.
 
 ## Estructura del repositorio

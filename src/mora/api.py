@@ -9,12 +9,17 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import uuid
+from collections import defaultdict, deque
 from pathlib import Path
+from urllib.parse import quote, urlsplit
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
+
+from . import auth
 
 from .config import ROOT
 from .contracts import AGENTES, DecisionHumana
@@ -37,6 +42,18 @@ class Aclaracion(BaseModel):
     agente: str | None = None
 
 
+class Ingreso(BaseModel):
+    usuario: str
+    clave: str
+
+
+# Con MORA_AUTH=1: rutas abiertas sin sesión y rutas solo para el rol admin.
+RUTAS_PUBLICAS = {"/login", "/health/live", "/health/ready", "/api/auth/login", "/favicon.ico"}
+SOLO_ADMIN = {("POST", "/api/demo/reset"), ("POST", "/api/eval/corridas"),
+              ("GET", "/docs"), ("GET", "/redoc"), ("GET", "/openapi.json"), ("GET", "/docs/oauth2-redirect")}
+FALLOS_POR_IP = 20                            # intentos fallidos de ingreso por IP cada 15 minutos
+
+
 def _resumen_reporte(path: Path) -> dict:
     d = json.loads(path.read_text(encoding="utf-8"))
     malos = [r for r in d.get("resultados", []) if not r["exito"]]
@@ -54,6 +71,66 @@ def create_app(service: MoraService | None = None, eval_dir: Path | None = None)
     eval_dir = eval_dir or ROOT / "eval"
     corridas: dict[str, dict] = {}
     lock = threading.Lock()
+    s = svc.deps.settings
+    fallos_ip: dict[str, deque] = defaultdict(deque)
+
+    # ------------------------------------------------------------ acceso (MORA_AUTH=1)
+    @app.middleware("http")
+    async def exigir_sesion(request: Request, call_next):
+        request.state.usuario = None
+        if not s.auth:
+            return await call_next(request)
+        path, metodo = request.url.path, request.method
+        if metodo not in ("GET", "HEAD", "OPTIONS"):
+            # Un POST que viene de otra página no pasa, aunque el navegador mande la cookie.
+            origen = request.headers.get("origin")
+            if origen and urlsplit(origen).netloc != request.headers.get("host", ""):
+                return JSONResponse(status_code=403, content={"detail": "origen no permitido"})
+        if path in RUTAS_PUBLICAS:
+            return await call_next(request)
+        usuario = auth.usuario_de_sesion(svc.deps.db, request.cookies.get(auth.COOKIE))
+        if usuario is None:
+            if path.startswith("/api/"):
+                return JSONResponse(status_code=401, content={"detail": "iniciá sesión para continuar"})
+            return RedirectResponse(f"/login?next={quote(path)}", status_code=303)
+        if (metodo, path) in SOLO_ADMIN and not usuario.es_admin:
+            return JSONResponse(status_code=403, content={"detail": "solo un administrador puede hacer esto"})
+        request.state.usuario = usuario
+        return await call_next(request)
+
+    @app.get("/login", include_in_schema=False)
+    def login_ui():
+        return FileResponse(STATIC / "login.html")
+
+    @app.post("/api/auth/login", tags=["acceso"])
+    def login(body: Ingreso, request: Request, response: Response):
+        if not s.auth:
+            raise HTTPException(status_code=404, detail="el acceso con usuario está desactivado (MORA_AUTH)")
+        ip = request.client.host if request.client else ""
+        cola, ahora = fallos_ip[ip], time.monotonic()
+        while cola and ahora - cola[0] > 900:
+            cola.popleft()
+        if len(cola) >= FALLOS_POR_IP:
+            raise HTTPException(status_code=429, detail="demasiados intentos: probá de nuevo en unos minutos")
+        try:
+            usuario, token = auth.ingresar(svc.deps.db, body.usuario, body.clave, s.sesion_horas, ip)
+        except auth.IngresoRechazado as exc:
+            cola.append(ahora)
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        response.set_cookie(auth.COOKIE, token, max_age=int(s.sesion_horas * 3600), httponly=True,
+                            secure=s.cookie_secure, samesite="lax", path="/")
+        return {"usuario": usuario.publico()}
+
+    @app.post("/api/auth/logout", tags=["acceso"])
+    def logout(request: Request, response: Response):
+        auth.salir(svc.deps.db, request.cookies.get(auth.COOKIE))
+        response.delete_cookie(auth.COOKIE, path="/")
+        return {"ok": True}
+
+    @app.get("/api/auth/yo", tags=["acceso"])
+    def yo(request: Request):
+        u = request.state.usuario
+        return {"auth": s.auth, "usuario": u.publico() if u else None}
 
     def _http(fn, *a):
         try:
@@ -130,8 +207,10 @@ def create_app(service: MoraService | None = None, eval_dir: Path | None = None)
         return _http(svc.enviar, thread_id, body.texto)
 
     @app.post("/api/conversaciones/{thread_id}/decision", tags=["humano en el ciclo"])
-    def decision(thread_id: str, body: DecisionHumana):
+    def decision(thread_id: str, body: DecisionHumana, request: Request):
         _http(svc.existe, thread_id)
+        if request.state.usuario:  # con login, en la auditoría queda quién decidió de verdad
+            body = body.model_copy(update={"actor": request.state.usuario.usuario})
         return _http(svc.decidir, thread_id, body)
 
     @app.post("/api/conversaciones/{thread_id}/aclaracion", tags=["humano en el ciclo"])
