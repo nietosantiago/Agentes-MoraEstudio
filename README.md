@@ -177,7 +177,9 @@ Con `MORA_ENTORNO=produccion` la app queda lista para el uso real:
 
 La evaluación se sigue corriendo por terminal (`mora eval-e2e`), que usa su propia base temporal.
 
-`mora chat` es la conversación por terminal. `docker compose` levanta la app y un Postgres (sin probar en este entorno). `mora reset-db` vuelve la base a los datos de ejemplo.
+Para publicarla en internet (Render + Neon, planes gratuitos) seguí [docs/despliegue_render.md](docs/despliegue_render.md).
+
+`mora chat` es la conversación por terminal. `docker compose` levanta la app y un Postgres. `mora reset-db` vuelve la base a los datos de ejemplo.
 
 ## Uso — recorrido principal reproducible
 

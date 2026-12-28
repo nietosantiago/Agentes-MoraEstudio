@@ -28,3 +28,21 @@ def test_flujo_hitl_con_postgres_saver(pg_deps):
     v2 = aprobar(svc2, th, svc2.vista(th))
     assert v2["estado"] == "ejecutado"
     assert pg_deps.db.one("SELECT factura_numero FROM cobros WHERE id='COB-02'")["factura_numero"]
+
+
+def _cortar_conexiones(url):
+    """Simula a Neon apagando la base: el servidor corta todas las conexiones abiertas de la app."""
+    import psycopg
+
+    with psycopg.connect(url, autocommit=True) as c:
+        c.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                  "WHERE datname = current_database() AND pid <> pg_backend_pid()")
+
+
+def test_reconecta_si_postgres_corta_la_conexion(pg_deps):
+    svc = MoraService(pg_deps, make_checkpointer(pg_deps))
+    th, v = conversar(svc, "Facturale el saldo a Martín Gómez")
+    _cortar_conexiones(PG_URL)
+    assert pg_deps.db.one("SELECT COUNT(*) AS n FROM clientes")["n"] > 0  # datos: reconecta solo
+    v2 = aprobar(svc, th, svc.vista(th))                                     # checkpointer: el pool abre otra
+    assert v2["estado"] == "ejecutado"

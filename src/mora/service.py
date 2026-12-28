@@ -20,12 +20,15 @@ def make_checkpointer(deps: Deps):
     """thread_id por conversación y cliente. Postgres si hay MORA_DATABASE_URL; si no, SQLite local."""
     s = deps.settings
     if s.es_postgres:
-        import psycopg
         from langgraph.checkpoint.postgres import PostgresSaver
         from psycopg.rows import dict_row
+        from psycopg_pool import ConnectionPool
 
-        conn = psycopg.connect(s.database_url, autocommit=True, prepare_threshold=0, row_factory=dict_row)
-        saver = PostgresSaver(conn)
+        # Pool que revisa cada conexión antes de usarla: si Neon la cortó por inactividad, abre otra.
+        pool = ConnectionPool(s.database_url, min_size=1, max_size=4, open=True, check=ConnectionPool.check_connection,
+                              max_idle=240, kwargs={"autocommit": True, "prepare_threshold": 0,
+                                                    "row_factory": dict_row, "connect_timeout": 15})
+        saver = PostgresSaver(pool)
         saver.setup()
         return saver
     import sqlite3

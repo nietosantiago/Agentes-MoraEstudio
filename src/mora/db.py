@@ -22,23 +22,40 @@ class Database:
         self.settings = settings
         self._lock = threading.RLock()
         if settings.es_postgres:
-            import psycopg
-            from psycopg.rows import dict_row
-
             self.kind = "postgres"
-            self._conn = psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row)
+            self._conn = self._conectar_pg()
         else:
             self.kind = "sqlite"
             settings.runtime_dir.mkdir(parents=True, exist_ok=True)
             self._conn = sqlite3.connect(settings.sqlite_path, check_same_thread=False)
             self._conn.row_factory = sqlite3.Row
 
+    def _conectar_pg(self):
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(self.settings.database_url, autocommit=True, row_factory=dict_row, connect_timeout=15)
+
+    def _run(self, sql: str, params: tuple):
+        """Ejecuta; si Postgres cortó la conexión (Neon apaga la base cuando nadie la usa), reconecta y reintenta
+        una vez. Es seguro: con la conexión ya muerta la sentencia no llegó a ejecutarse."""
+        try:
+            return self._conn.execute(self._sql(sql), params)
+        except Exception as exc:
+            if self.kind != "postgres" or not (self._conn.closed or self._conn.broken):
+                raise
+            import logging
+
+            logging.getLogger("mora.db").warning("conexión a Postgres perdida (%s): reconectando", type(exc).__name__)
+            self._conn = self._conectar_pg()
+            return self._conn.execute(self._sql(sql), params)
+
     def _sql(self, sql: str) -> str:
         return sql.replace("?", "%s") if self.kind == "postgres" else sql
 
     def query(self, sql: str, params: tuple | list = ()) -> list[dict[str, Any]]:
         with self._lock:
-            cur = self._conn.execute(self._sql(sql), tuple(params))
+            cur = self._run(sql, tuple(params))
             return [dict(r) for r in cur.fetchall()]
 
     def one(self, sql: str, params: tuple | list = ()) -> dict[str, Any] | None:
@@ -47,7 +64,7 @@ class Database:
 
     def execute(self, sql: str, params: tuple | list = ()) -> int:
         with self._lock:
-            cur = self._conn.execute(self._sql(sql), tuple(params))
+            cur = self._run(sql, tuple(params))
             if self.kind == "sqlite":
                 self._conn.commit()
             return cur.rowcount
