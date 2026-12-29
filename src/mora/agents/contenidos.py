@@ -5,7 +5,7 @@ import re
 from datetime import date, timedelta
 
 from ..contracts import Operacion
-from ..text import MESES, fecha_corta, mes_mencionado, norm, tiene
+from ..text import MESES, fecha_corta, mes_mencionado, norm, parse_fecha, tiene
 from .base import AgenteBase, EntradaAgente
 
 HASHTAGS = "#interiorismo #diseñodeinteriores #santafe #deco"
@@ -51,7 +51,9 @@ class AgenteContenidos(AgenteBase):
                 "con permiso de publicación. "
                 "Si te piden ARMAR, PLANIFICAR o PROGRAMAR un calendario o posts, proponé la operación "
                 "`programar_posts` con los borradores completos (va a la aprobación de la diseñadora, así que no "
-                "se publica nada sin su OK). Solo respondé sin proponer cuando te preguntan qué hay programado.")
+                "se publica nada sin su OK). Solo respondé sin proponer cuando te preguntan qué hay programado. "
+                "Las fechas son siempre FUTURAS: 'el viernes' es el próximo viernes después de `hoy`. "
+                "Escribir piezas completas es del agente creador: si te pasan una pieza escrita, programala tal cual.")
 
     def _slots(self, desde: date, hasta: date, ocupadas: set[str], dias_pub: list[int]) -> list[date]:
         out, d = [], desde
@@ -73,7 +75,9 @@ class AgenteContenidos(AgenteBase):
         pil = self.tool("pilares_contenido")
         pilares, dias_pub = pil.get("pilares") or ["proyectos", "tips"], pil.get("dias_publicacion", [1, 4])
         obras = self.tool("obras_publicables").get("obras", [])
-        mensual = tiene(t, "calendario", "planific", "grilla", "del mes", "mensual") or mes is not None
+        fecha = parse_fecha(e.texto, hoy)
+        mensual = (tiene(t, "calendario", "planific", "grilla", "del mes", "mensual") or mes is not None) and not (
+            fecha and mes is None and not tiene(t, "planific", "grilla", "del mes", "mensual"))
         if mensual:
             y, m = mes or ((hoy.year, hoy.month + 1) if hoy.month < 12 else (hoy.year + 1, 1))
             inicio = max(date(y, m, 1), hoy + timedelta(days=1))
@@ -87,6 +91,8 @@ class AgenteContenidos(AgenteBase):
 
         if mensual:
             plan = [(pilares[i % len(pilares)], slot) for i, slot in enumerate(slots)]
+        elif fecha and fecha > hoy and fecha.isoformat() not in {p["fecha"] for p in existentes}:
+            plan = [(pilar_de(t), fecha)]  # el día que pidió la diseñadora, aunque no sea martes o viernes
         else:
             plan = [(pilar_de(t), slots[0])]
         posts, i_tip, i_mat, i_obra = [], 0, 0, 0

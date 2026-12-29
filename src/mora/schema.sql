@@ -42,7 +42,11 @@ CREATE TABLE IF NOT EXISTS eventos (
 
 CREATE TABLE IF NOT EXISTS posts (
   id TEXT PRIMARY KEY, fecha TEXT, red TEXT, formato TEXT, pilar TEXT, texto TEXT, hashtags TEXT,
-  brief_visual TEXT, obra_id TEXT, estado TEXT);  -- borrador | programado | publicado
+  brief_visual TEXT, obra_id TEXT, estado TEXT, pieza_id TEXT);  -- borrador | programado | publicado
+
+CREATE TABLE IF NOT EXISTS piezas (  -- biblioteca del creador de contenido: piezas escritas y aprobadas
+  id TEXT PRIMARY KEY, creada TEXT, red TEXT, formato TEXT, pilar TEXT, tema TEXT, titulo TEXT, texto TEXT,
+  variante TEXT, hashtags TEXT, guion TEXT, brief_visual TEXT, obra_id TEXT, estado TEXT);  -- aprobada | programada
 
 CREATE TABLE IF NOT EXISTS mensajes_salientes (  -- outbox: lo que efectivamente "sale" del estudio
   id TEXT PRIMARY KEY, destinatario TEXT, canal TEXT, asunto TEXT, cuerpo TEXT, motivo TEXT, enviado_en TEXT);

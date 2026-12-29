@@ -170,10 +170,12 @@ class AgenteBase:
             for o in paso.operaciones:
                 try:
                     op = Operacion(tool=o.tool, args=json.loads(o.args_json or "{}"), descripcion=o.descripcion)
-                    self.deps.policy.validar_operacion(self.nombre, op)
+                    self.deps.policy.revisar_propuesta(self.deps.tool_ctx, self.nombre, op)
                     ops.append(op)
                 except (json.JSONDecodeError, PolicyError, ValidationError, ValueError) as exc:
-                    invalidas.append(f"{o.tool}: {type(exc).__name__}")
+                    # el motivo vuelve al modelo para que corrija (sin volcar el detalle de pydantic entero)
+                    motivo = "argumentos inválidos" if isinstance(exc, ValidationError) else str(exc)[:200]
+                    invalidas.append(f"{o.tool}: {type(exc).__name__}: {motivo}")
             if invalidas:  # devolver el error al modelo para que corrija (una vuelta más)
                 self.errores.extend(invalidas)
                 obs.append({"error": "operaciones inválidas", "detalle": invalidas})

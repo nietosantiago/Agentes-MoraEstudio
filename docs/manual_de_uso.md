@@ -16,25 +16,26 @@ Le pedís cosas en lenguaje natural, el sistema **prepara** el trabajo y **nada 
 
 | Zona | Para qué sirve |
 |---|---|
-| **Arriba** | Elegir el cliente activo (opcional), abrir una *Nueva conversación*, *Pedidos de demo*, *Reiniciar datos* y *Guardar conversación*. A la derecha se ve qué modelo usa (Gemini o reglas) y si la facturación es real o simulada. |
-| **Chat · diseñadora** | Donde escribís el pedido. *Enter* envía. |
-| **Bandeja de aprobación** | Lo que el sistema quiere hacer y espera tu decisión: *Aprobar*, *Modificar* o *Rechazar*. |
-| **Estado · humano en el ciclo** | En qué punto está la propuesta: pendiente, versión nueva, aprobada, rechazada. |
-| **Lo que reciben los clientes** | Lo que efectivamente salió del estudio: facturas, mensajes, presupuestos, posts. Separado de los cambios internos. |
-| **Flujo / Traza / Evaluación** | Pestañas técnicas: por dónde pasó el pedido, cuánto tardó y costó, y la calidad medida. No hacen falta para el uso diario. |
+| **Arriba** | *Clientes y obras* para cargar datos, *Guardar conversación* y *Salir*. El punto verde indica que está en línea; si pasás el mouse, muestra el modelo y la facturación que usa. |
+| **Izquierda** | Elegir el cliente activo (opcional), abrir una *Nueva conversación* y volver a las anteriores. |
+| **Pedidos** | Donde escribís el pedido y el asistente te contesta. *Enter* envía. |
+| **Para aprobar** | Lo que el sistema quiere hacer y espera tu decisión: *Aprobar*, *Modificar* o *Rechazar*. Los textos (mensajes, captions, briefs) se pueden editar ahí mismo antes de aprobar. |
+| **Enviado a clientes** | Lo que efectivamente salió del estudio: facturas, mensajes, presupuestos, posts. Separado de los cambios internos. |
+| **Detalle técnico** (abajo, plegado) | Decisiones, flujo del grafo, trazas, costo y evaluación. No hace falta para el uso diario: se abre con un clic y el navegador recuerda si lo dejaste abierto. |
 
 ### Qué le podés pedir
 
-El sistema tiene cuatro áreas. No hace falta elegirla: un router decide sola a cuál va cada pedido
+El sistema tiene cinco áreas. No hace falta elegirla: un router decide sola a cuál va cada pedido
 y, si mezclás dos cosas, las resuelve juntas.
 
 | Área | Ejemplos de pedidos |
 |---|---|
 | **Comercial** (clientes nuevos) | "Me escribió Carla Benítez por Instagram: 'quiero renovar la cocina, tengo 3 millones', es de Santa Fe" · "Haceme el seguimiento de los leads que no contestaron" |
-| **Contenidos** (redes) | "Armame el calendario de posts de diciembre" · "Un reel con tips de iluminación" |
+| **Contenidos** (planificar redes) | "Armame el calendario de posts de diciembre" · "Un reel con tips de iluminación para el viernes" |
+| **Creador** (escribir piezas) | "Escribime el guion de un reel sobre cómo elegir la luz cálida" · "Redactame los textos del carrusel de las oficinas Ríos" · "Haceme el brief para mi hermana del carrusel de Gómez" |
 | **Administrativo** (plata) | "¿Quién me debe plata?" · "¿Cuánto facturé en octubre?" · "Facturale el saldo a Martín Gómez" · "Presupuesto para Sofía Acuña: 2 ambientes y 3 renders" · "Mandale un recordatorio de pago a Gómez" |
 | **Proyectos** (tiempo) | "¿Qué entregas tengo esta semana?" · "¿Cómo va la obra de Valentina?" · "Se atrasaron los muebles de Gómez, pasalo al 23/12 y avisale" |
-| **Dos cosas a la vez** | "Facturale el saldo a Gómez y avisale que se atrasan los muebles de cocina" |
+| **Dos cosas a la vez** | "Facturale el saldo a Gómez y avisale que se atrasan los muebles de cocina" · "Escribime un carrusel de la casa Gómez y programalo para el viernes" |
 
 Consejos para pedir:
 

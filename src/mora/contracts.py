@@ -7,8 +7,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-Agente = Literal["comercial", "contenidos", "administrativo", "proyectos"]
-AGENTES: tuple[str, ...] = ("comercial", "contenidos", "administrativo", "proyectos")
+Agente = Literal["comercial", "contenidos", "administrativo", "proyectos", "creador"]
+AGENTES: tuple[str, ...] = ("comercial", "contenidos", "administrativo", "proyectos", "creador")
 Riesgo = Literal["bajo", "medio", "alto"]
 
 

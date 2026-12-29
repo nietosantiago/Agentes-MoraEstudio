@@ -32,10 +32,34 @@ Calendario editorial y borradores (copy, hashtags y **brief visual en texto**; n
 
 | Tool | Tipo | Nivel | Riesgo |
 |---|---|---|---|
-| `calendario_contenidos`, `pilares_contenido`, `obras_publicables`, `consultar_servicios` | lectura | 1 | bajo |
+| `calendario_contenidos`, `pilares_contenido`, `obras_publicables`, `consultar_servicios`, `piezas_guardadas` | lectura | 1 | bajo |
 | `programar_posts` | **externa** | 3 | medio |
 
-Pedidos típicos: "Armame el calendario de posts de diciembre" (martes y viernes, rotando pilares) o "Un reel con tips de iluminación".
+Pedidos típicos: "Armame el calendario de posts de diciembre" (martes y viernes, rotando pilares) o "Un reel con tips de iluminación para el viernes". `programar_posts` rechaza fechas que ya pasaron, y lo revisa al proponer.
+
+## Creador de contenido — `agents/creador.py`
+Agregado después de la entrega del TFI. **Escribe** la pieza completa; contenidos **planifica** (qué y cuándo se
+publica). Frontera: "escribime el guion de un reel sobre iluminación" o "redactame los textos del carrusel de Ríos"
+va al creador; "armame el calendario de diciembre" o "programá el reel del viernes" va a contenidos.
+
+Cada pieza trae caption, una variante corta, hashtags, el guion (5-8 slides de carrusel, 4-6 escenas de reel con
+sus segundos o 3-5 cuadros de historia) y un **brief visual en texto** para la diseñadora gráfica, con la paleta de
+la marca y el formato. El estilo visual va siempre en las instrucciones del agente. No genera imágenes, no firma
+los textos de redes y no publica: propone `guardar_pieza` y, al aprobarla, la pieza queda en la biblioteca
+(`piezas`, estado `aprobada`).
+
+| Tool | Tipo | Nivel | Riesgo |
+|---|---|---|---|
+| `pilares_contenido`, `obras_publicables`, `estilo_visual`, `piezas_guardadas` | lectura | 1 | bajo |
+| `guardar_pieza` | interna | 2 | bajo |
+
+Controles al **proponer** (no solo al ejecutar): la obra tiene que tener permiso de publicación y el guion tiene que
+estar completo. Si falla, el motivo vuelve al modelo para que corrija antes de llegar a la bandeja.
+
+**Escribir y programar en un pedido** ("escribime un carrusel de la casa Gómez y programalo para el viernes"): el
+router lo parte en creador + contenidos y queda **una sola aprobación**. El consolidador copia la pieza en el post
+(después de las ediciones de la diseñadora), así lo que se programa es exactamente lo que se aprobó; al ejecutarse,
+la pieza pasa a `programada` y el post queda vinculado a ella.
 
 ## Administrativo — `agents/administrativo.py` (PLATA)
 

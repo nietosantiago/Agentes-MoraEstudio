@@ -66,6 +66,9 @@ body:not(.tec-on) .solo-tec{display:none} body.tec-on .no-tec{display:none}
 .sec{margin:10px 0 4px;font-size:12px;font-weight:650;color:var(--terracota)}
 .op{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
 .op textarea{min-height:92px;font-size:12.5px}
+.pieza label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin-top:8px}
+.pieza label textarea{color:var(--ink)} .pieza textarea[rows]{min-height:0}
+ol.guion{margin:4px 0 0 18px;padding:0;font-size:12.5px} ol.guion li{margin:4px 0}
 .obs{background:var(--warnbg);border-left:3px solid var(--warn);border-radius:6px;padding:6px 9px;font-size:12.5px;margin:8px 0}
 .obs ul{margin:4px 0 0 16px;padding:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -309,6 +312,16 @@ function renderBandeja() {
       <tr><td>Condición IVA</td><td>${({1: "Responsable inscripto", 5: "Consumidor final", 6: "Monotributo"})[df.condicion_iva_receptor] ?? df.condicion_iva_receptor}</td></tr>
       <tr><td>Fecha</td><td>${esc(df.fecha_cbte)}</td></tr><tr><td>Importe</td><td><b>$ ${Number(df.importe).toLocaleString("es-AR")}</b></td></tr></table></div>`;
     if ("cuerpo" in o.args) h += `<textarea data-i="${i}" data-k="cuerpo" aria-label="Texto del mensaje ${i + 1}">${esc(o.args.cuerpo)}</textarea>`;
+    if (o.tool === "guardar_pieza") {  // la pieza completa, para leerla y retocarla antes de guardarla
+      const g = o.args.guion || [];
+      h += `<div class="pieza"><span class="pill">${esc(o.args.formato)}</span><span class="pill">${esc(o.args.pilar)}</span>
+        <label>Caption<textarea data-i="${i}" data-k="texto">${esc(o.args.texto)}</textarea></label>
+        ${o.args.variante ? `<label>Variante corta<textarea data-i="${i}" data-k="variante" rows="2">${esc(o.args.variante)}</textarea></label>` : ""}
+        ${g.length ? `<div class="sec">${o.args.formato === "reel" ? "Escenas" : o.args.formato === "historia" ? "Cuadros" : "Slides"}</div>
+          <ol class="guion">${g.map(b => `<li><b>${esc(b.texto_en_pantalla)}</b>${b.indicacion ? `<div class="muted">${esc(b.indicacion)}</div>` : ""}</li>`).join("")}</ol>` : ""}
+        <label>Brief para la diseñadora gráfica<textarea data-i="${i}" data-k="brief_visual" rows="3">${esc(o.args.brief_visual)}</textarea></label>
+        <div class="muted">${esc(o.args.hashtags || "")}</div></div>`;
+    }
     h += `<details class="solo-tec"><summary>argumentos</summary><pre style="white-space:pre-wrap;font-size:11.5px">${esc(JSON.stringify(o.args, null, 1)).slice(0, 1500)}</pre></details></div>`;
   });
   h += `<textarea id="corr" rows="2" placeholder="Corrección para los agentes (para Modificar). Ej.: la nueva fecha es el 23/12" style="margin-top:8px"></textarea>

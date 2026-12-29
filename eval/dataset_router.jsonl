@@ -7,7 +7,7 @@
 {"id": "R07", "texto": "Una potencial clienta de Rosario me pidió una asesoría online, ¿la califico?", "esperado": "comercial", "limitrofe": true, "nota": "menciona asesoría (servicio) pero el pedido es calificar"}
 {"id": "R08", "texto": "Armame el calendario de posts de diciembre", "esperado": "contenidos", "limitrofe": false}
 {"id": "R09", "texto": "Necesito un reel con tips de iluminación para el viernes", "esperado": "contenidos", "limitrofe": false}
-{"id": "R10", "texto": "Escribime el copy para un carrusel de la cocina blanca", "esperado": "contenidos", "limitrofe": false}
+{"id": "R10", "texto": "Escribime el copy para un carrusel de la cocina blanca", "esperado": "creador", "limitrofe": true, "nota": "desde el agente creador (dic-2026): escribir la pieza es del creador; planificar, de contenidos"}
 {"id": "R11", "texto": "¿Qué tengo programado en redes para noviembre?", "esperado": "contenidos", "limitrofe": false}
 {"id": "R12", "texto": "Dame ideas de hashtags para la cuenta del estudio", "esperado": "contenidos", "limitrofe": false}
 {"id": "R13", "texto": "Quiero mostrar en Instagram la obra de las oficinas Ríos", "esperado": "contenidos", "limitrofe": true, "nota": "menciona obra pero es publicación"}
@@ -38,3 +38,9 @@
 {"id": "R38", "texto": "¿Qué entregas tengo esta semana? Y además decime quién me debe plata", "esperado": "multi", "agentes_esperados": ["proyectos", "administrativo"], "limitrofe": false}
 {"id": "R39", "texto": "Armame el calendario de posts de diciembre y haceme el seguimiento de los leads que no contestaron", "esperado": "multi", "agentes_esperados": ["contenidos", "comercial"], "limitrofe": false}
 {"id": "R40", "texto": "Marcá como cumplida la planta de equipamiento de Valentina y facturale el saldo", "esperado": "multi", "agentes_esperados": ["proyectos", "administrativo"], "limitrofe": true, "nota": "cierre de entregable dispara cobro"}
+{"id": "R41", "texto": "Escribime el guion de un reel sobre cómo elegir la luz cálida", "esperado": "creador", "limitrofe": false}
+{"id": "R42", "texto": "Redactame los textos del carrusel de las oficinas Ríos, slide por slide", "esperado": "creador", "limitrofe": false}
+{"id": "R43", "texto": "Haceme el brief para mi hermana del carrusel de la casa Gómez", "esperado": "creador", "limitrofe": false}
+{"id": "R44", "texto": "Dame dos variantes de caption para un post sobre lino natural", "esperado": "creador", "limitrofe": true, "nota": "post + caption: escribir es del creador"}
+{"id": "R45", "texto": "Programá para el viernes el carrusel que ya tengo guardado", "esperado": "contenidos", "limitrofe": true, "nota": "pieza escrita + fecha: programar es de contenidos"}
+{"id": "R46", "texto": "Escribime un carrusel de la casa Gómez y programalo en el calendario del viernes", "esperado": "multi", "agentes_esperados": ["creador", "contenidos"], "limitrofe": false}

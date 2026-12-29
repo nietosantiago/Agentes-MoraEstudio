@@ -82,6 +82,22 @@ class Database:
             stmt = "\n".join(l for l in stmt.splitlines() if not l.strip().startswith("--")).strip()
             if stmt:
                 self.execute(stmt)
+        self._migrar()
+
+    # Columnas agregadas después de la primera versión: CREATE TABLE IF NOT EXISTS no las suma a una base
+    # existente (por ejemplo la de producción en Neon), así que se agregan acá si faltan.
+    COLUMNAS_NUEVAS = [("posts", "pieza_id", "TEXT")]
+
+    def _columnas(self, tabla: str) -> set[str]:
+        if self.kind == "sqlite":
+            return {r["name"] for r in self.query(f"PRAGMA table_info({tabla})")}
+        return {r["column_name"] for r in self.query(
+            "SELECT column_name FROM information_schema.columns WHERE table_name=? AND table_schema=current_schema()", (tabla,))}
+
+    def _migrar(self) -> None:
+        for tabla, col, tipo in self.COLUMNAS_NUEVAS:
+            if col not in self._columnas(tabla):
+                self.execute(f"ALTER TABLE {tabla} ADD COLUMN {col} {tipo}")
 
     def seed(self, seed_dir: Path) -> None:
         """Carga datos de ejemplo solo si las tablas están vacías (idempotente)."""
@@ -94,5 +110,5 @@ class Database:
 
     def reset(self) -> None:
         for tabla in TABLAS_SEED + ["mensajes_salientes", "efectos", "conversaciones", "auditoria",
-                                    "comprobantes_fiscales", "mock_proveedor_emitidos"]:
+                                    "comprobantes_fiscales", "mock_proveedor_emitidos", "piezas"]:
             self.execute(f"DELETE FROM {tabla}")
