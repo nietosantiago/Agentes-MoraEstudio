@@ -21,27 +21,43 @@ button{border:0;border-radius:8px;padding:7px 11px;cursor:pointer;background:var
 button:hover{filter:brightness(.97)} button:disabled{opacity:.5;cursor:default}
 button.pri{background:var(--terracota);color:#fff} button.ok{background:var(--ok);color:#fff} button.bad{background:var(--bad);color:#fff}
 textarea,select,input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px;width:100%}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:var(--carbon);color:#fff}
-header h1{font-size:16px;margin:0;font-weight:650} header .meta{font-size:12px;opacity:.8;flex:1;min-width:200px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:var(--carbon);color:#fff}
+header h1{font:600 19px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.01em}
+header h1 small{display:block;font:500 10.5px/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+header .meta{font-size:12px;opacity:.8} header .sp{flex:1}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9bc48f;margin-right:6px;vertical-align:1px}
+.dot.mal{background:#e08a7a}
 header button{background:rgba(255,255,255,.14);color:#fff} header select{width:auto;background:rgba(255,255,255,.14);color:#fff;border:0}
 header select option{color:#222}
 .layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;padding:12px}
 aside.convs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;align-self:start;max-height:calc(100vh - 80px);overflow:auto}
 .conv{padding:7px 8px;border-radius:8px;cursor:pointer;margin-top:4px;font-size:13px}
 .conv:hover,.conv.on{background:var(--soft)} .conv small{display:block;color:var(--muted);font-size:11px}
-.main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;min-width:0}
+.alto{height:max(520px,calc(100vh - 96px))}
+#p-chat .body{flex:1;min-height:0}
+.derecha{display:flex;flex-direction:column;gap:12px;min-width:0}
+#p-band{flex:1 1 auto;min-height:0} #p-sal{flex:0 1 auto;min-height:0;max-height:42%} #p-band .body,#p-sal .body{flex:1;min-height:0}
+#tecnico{grid-column:1/-1}
+body:not(.tec-on) .solo-tec{display:none} body.tec-on .no-tec{display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .panel>h2 .pill{color:var(--ink)}
-.panel>h2{margin:0;padding:9px 12px;font-size:13px;font-weight:650;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.h-ter{background:var(--terracota)} .h-sal{background:var(--salvia)} .h-car{background:#7a5a2a} .h-azu{background:var(--azul)}
+.panel>h2{margin:0;padding:11px 14px;font-size:13.5px;font-weight:650;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.panel>h2::before{content:"";width:4px;align-self:stretch;border-radius:2px;margin-right:2px}
+.panel>h2 .t{flex:1}
+.h-ter::before{background:var(--terracota)} .h-sal::before{background:var(--salvia)} .h-car::before{background:#9a7a4a} .h-azu::before{background:var(--azul)}
+#tecnico>h2{cursor:pointer;color:var(--muted);font-weight:600} #tecnico>h2::before{background:var(--line)}
+#tecnico>h2 .chev{transition:transform .15s} #tecnico.abierto>h2 .chev{transform:rotate(90deg)}
+#tecnico .tecbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0}
+#tecnico .tecbody>div{min-width:0} #tecnico #hitl{border-right:1px solid var(--line);max-height:480px}
+#tecnico:not(.abierto) .tecbody{display:none}
 .body{padding:10px 12px;overflow:auto}
-.top .body{height:430px}
-.span2{grid-column:span 2}
 .chat{display:flex;flex-direction:column;gap:8px}
-.msg{max-width:92%;padding:8px 10px;border-radius:10px;background:var(--soft);white-space:pre-wrap;word-wrap:break-word}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px 14px 14px 4px;background:var(--soft);white-space:pre-wrap;word-wrap:break-word}
+.msg.yo{border-radius:14px 14px 4px 14px}
 .msg.yo{align-self:flex-end;background:var(--terracota);color:#fff}
 .msg .who{font-size:10px;text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin-bottom:2px}
-.send{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)} .send textarea{resize:none;height:44px}
+.send{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-end} .send textarea{resize:none;height:48px;border-radius:12px}
 .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);margin:2px 3px 2px 0;white-space:nowrap}
 .pill.ok{background:var(--okbg);color:var(--ok)} .pill.warn{background:var(--warnbg);color:var(--warn)}
 .pill.bad{background:var(--badbg);color:var(--bad)} .pill.info{background:var(--infobg);color:var(--info)}
@@ -73,9 +89,10 @@ th{color:var(--muted);font-weight:600}
 .out .cuerpo{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding:6px;margin-top:4px;max-height:140px;overflow:auto}
 details summary{cursor:pointer;font-size:12px;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
-@media (max-width:1180px){.main{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.main{grid-template-columns:1fr}.span2{grid-column:auto}.top .body{height:auto;max-height:520px}
-  aside.convs{max-height:200px}}
+@media (max-width:1100px){#tecnico .tecbody{grid-template-columns:1fr} #tecnico #hitl{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.main{grid-template-columns:1fr}.alto{height:auto}
+  #p-chat .body{height:auto;min-height:280px;max-height:60vh} #p-band .body,#p-sal .body{max-height:none}
+  aside.convs{max-height:200px} header .meta{display:none}}
 dialog#datos{max-width:760px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0}
 dialog#datos::backdrop{background:rgba(0,0,0,.35)}
 #datos .dhead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -88,8 +105,9 @@ dialog#datos::backdrop{background:rgba(0,0,0,.35)}
 </head>
 <body>
 <header>
-  <h1>Mora Estudio · Consola</h1>
-  <span class="meta" id="salud">conectando…</span>
+  <h1>Mora de Marco<small>Estudio · asistente</small></h1>
+  <span class="meta" id="salud"><span class="dot"></span>conectando…</span>
+  <span class="sp"></span>
   <select id="demo" aria-label="Pedidos de demo"><option value="">Pedidos de demo…</option></select>
   <button id="abrir-datos" title="Cargar clientes y obras del estudio">Clientes y obras</button>
   <button id="reset" title="Vuelve la base a los datos de ejemplo">Reiniciar datos</button>
@@ -136,28 +154,33 @@ dialog#datos::backdrop{background:rgba(0,0,0,.35)}
     <div id="convs"></div>
   </aside>
   <div class="main">
-    <section class="panel top"><h2 class="h-ter">Chat · diseñadora <span id="estado-conv" class="pill"></span></h2>
+    <section class="panel alto" id="p-chat"><h2 class="h-ter"><span class="t">Pedidos</span> <span id="estado-conv" class="pill"></span></h2>
       <div class="body chat" id="chat" aria-live="polite"><div class="empty">Elegí un pedido de demo o escribí uno.</div></div>
       <form class="send" id="form"><textarea id="texto" placeholder="Escribí tu pedido… (Enter envía)"></textarea><button class="pri">Enviar</button></form>
     </section>
-    <section class="panel top"><h2 class="h-sal">Bandeja de aprobación <span id="pend-chip"></span></h2>
+    <div class="derecha alto">
+    <section class="panel" id="p-band"><h2 class="h-sal"><span class="t">Para aprobar</span> <span id="pend-chip"></span></h2>
       <div class="body" id="bandeja"><div class="empty">Nada pendiente.</div></div>
     </section>
-    <section class="panel top"><h2 class="h-car">Estado · humano en el ciclo</h2>
-      <div class="body" id="hitl"><div class="empty">Sin acciones todavía.</div></div>
+    <section class="panel" id="p-sal"><h2 class="h-azu"><span class="t">Enviado a clientes</span></h2>
+      <div class="body" id="salidas"><div class="empty">Todavía no salió nada del estudio.</div></div>
     </section>
-    <section class="panel span2">
-      <div class="tabs" role="tablist">
-        <button class="tab on" data-tab="flujo" role="tab">Flujo</button>
-        <button class="tab" data-tab="traza" role="tab">Traza</button>
-        <button class="tab" data-tab="eval" role="tab">Evaluación</button>
+    </div>
+    <section class="panel" id="tecnico">
+      <h2 class="h-car" role="button" tabindex="0" aria-expanded="false" aria-controls="tecbody"><span class="t">Detalle técnico <span class="muted" style="font-weight:400">· decisiones, flujo del grafo y trazas</span></span><span class="chev">▸</span></h2>
+      <div class="tecbody" id="tecbody">
+        <div class="body" id="hitl"><div class="empty">Sin acciones todavía.</div></div>
+        <div>
+          <div class="tabs" role="tablist">
+            <button class="tab on" data-tab="flujo" role="tab">Flujo</button>
+            <button class="tab" data-tab="traza" role="tab">Traza</button>
+            <button class="tab" data-tab="eval" role="tab">Evaluación</button>
+          </div>
+          <div class="tabbody" id="tab-flujo"></div>
+          <div class="tabbody" id="tab-traza" hidden></div>
+          <div class="tabbody" id="tab-eval" hidden></div>
+        </div>
       </div>
-      <div class="tabbody" id="tab-flujo"></div>
-      <div class="tabbody" id="tab-traza" hidden></div>
-      <div class="tabbody" id="tab-eval" hidden></div>
-    </section>
-    <section class="panel"><h2 class="h-azu">Lo que reciben los clientes</h2>
-      <div class="body" id="salidas" style="max-height:440px"><div class="empty">Todavía no salió nada del estudio.</div></div>
     </section>
   </div>
 </div>
@@ -184,9 +207,18 @@ async function api(path, opts = {}) {
 function aviso(msg, tipo = "bad") {
   const d = document.createElement("div");
   d.className = "obs"; d.style.cssText = "position:fixed;right:14px;bottom:14px;max-width:420px;z-index:9;background:var(--" + (tipo === "bad" ? "badbg" : "okbg") + ");border-color:var(--" + tipo + ")";
-  d.textContent = msg; d.title = "clic para cerrar"; d.onclick = () => d.remove(); (document.querySelector("dialog[open]") || document.body).append(d);  // dentro del diálogo abierto, si no queda detrás setTimeout(() => d.remove(), 5000);
+  d.textContent = msg; d.title = "clic para cerrar"; d.onclick = () => d.remove(); (document.querySelector("dialog[open]") || document.body).append(d);  // dentro del diálogo abierto, si no queda detrás
+  setTimeout(() => d.remove(), 5000);
 }
 
+const ESTADO_CONV = {esperando_aprobacion: "para aprobar", ejecutado: "listo", rechazado: "rechazado", respondido: "respondido",
+  esperando_aclaracion: "falta un dato", en_curso: "en curso", nueva: "nueva", informativo: "respondido"};
+// ---------------------------------------------------------------- detalle técnico (plegable; se recuerda por navegador)
+function tecnico(abrir) {
+  const t = $("#tecnico"); t.classList.toggle("abierto", abrir); document.body.classList.toggle("tec-on", abrir); t.querySelector("h2").setAttribute("aria-expanded", abrir);
+  try { localStorage.setItem("mora.tecnico", abrir ? "1" : "0"); } catch (e) {}
+  if (abrir) { renderFlujo(); if (tab === "traza") renderTraza(); }
+}
 // ---------------------------------------------------------------- carga inicial
 async function init() {
   try {
@@ -199,9 +231,10 @@ async function init() {
   } catch (e) { if (e.message === "sesión vencida") return; }
   try {
     const s = await api("/api/salud");
-    $("#salud").textContent = `LLM: ${s.llm === "gemini" ? "Gemini · " + s.modelo : "reglas (modo local)"} · DB: ${s.db} · umbral router ${s.umbral_router} · ${s.marca} · facturación: ${s.facturacion} · hoy ${s.hoy}`;
+    $("#salud").innerHTML = `<span class="dot"></span>En línea${s.llm === "gemini" ? "" : " · modo local"}`;
+    $("#salud").title = `LLM: ${s.llm === "gemini" ? "Gemini · " + s.modelo : "reglas (modo local)"} · DB: ${s.db} · umbral router ${s.umbral_router} · ${s.marca} · facturación: ${s.facturacion} · hoy ${s.hoy}`;
     window._prod = s.entorno === "produccion";
-  } catch (e) { $("#salud").textContent = "Sin conexión con la API: " + e.message; }
+  } catch (e) { $("#salud").innerHTML = `<span class="dot mal"></span>Sin conexión`; $("#salud").title = e.message; }
   await cargarClientes();
   if (window._prod) {  // en producción no hay datos de demo ni evaluación (la API responde 404)
     for (const sel of ["#demo", "#reset", '.tab[data-tab="eval"]']) $(sel).hidden = true;
@@ -216,7 +249,8 @@ async function init() {
 }
 async function lista() {
   const cs = await api("/api/conversaciones");
-  $("#convs").innerHTML = cs.map(c => `<div class="conv ${c.thread_id === actual ? "on" : ""}" data-id="${esc(c.thread_id)}">${esc(c.titulo)}<small>${esc(c.estado)} · ${esc(c.cliente_id || "general")}</small></div>`).join("") || '<p class="muted">Sin conversaciones.</p>';
+  const nom = id => window._clientes?.[id] || id || "general";
+  $("#convs").innerHTML = cs.map(c => `<div class="conv ${c.thread_id === actual ? "on" : ""}" data-id="${esc(c.thread_id)}">${esc(c.titulo)}<small>${esc(ESTADO_CONV[c.estado] || c.estado)} · ${esc(nom(c.cliente_id))}</small></div>`).join("") || '<p class="muted">Sin conversaciones.</p>';
   document.querySelectorAll(".conv").forEach(d => d.onclick = () => abrir(d.dataset.id));
 }
 async function abrir(id) { actual = id; $("#guardar").disabled = false; await refrescar(); await lista(); }
@@ -232,8 +266,8 @@ async function refrescar(vista) {
 // ---------------------------------------------------------------- chat
 function renderChat() {
   const v = ultimo.vista;
-  $("#estado-conv").textContent = v.estado.replaceAll("_", " ");
-  $("#chat").innerHTML = v.mensajes.map(m => `<div class="msg ${m.rol === "diseñadora" ? "yo" : ""}"><div class="who">${esc(m.rol)}</div>${md(m.texto)}</div>`).join("") || '<div class="empty">Conversación vacía.</div>';
+  $("#estado-conv").textContent = ESTADO_CONV[v.estado] || v.estado.replaceAll("_", " ");
+  $("#chat").innerHTML = v.mensajes.map(m => `<div class="msg ${m.rol === "diseñadora" ? "yo" : ""}"><div class="who">${m.rol === "diseñadora" ? "vos" : `<span class="no-tec">asistente</span><span class="solo-tec">${esc(m.rol)}</span>`}</div>${md(m.texto)}</div>`).join("") || '<div class="empty">Conversación vacía.</div>';
   $("#chat").scrollTop = 1e9;
 }
 async function enviar(texto) {
@@ -251,23 +285,23 @@ function renderBandeja() {
   $("#pend-chip").innerHTML = p ? `<span class="pill solid-warn">${p.tipo === "aprobacion" ? "esperando tu decisión" : "esperando aclaración"}</span>` : "";
   if (!p) {
     const r = ultimo.vista.resultado_ejecucion;
-    $("#bandeja").innerHTML = '<div class="empty">Nada pendiente.</div>' + (r.length ? `<div class="sec">Última ejecución</div>` + r.map(x => `<div>${esc(x.tool)} <span class="pill ${clsEfecto(x.estado)}">${esc(x.estado.replaceAll("_", " "))}</span><div class="muted">${esc(resumenEjecucion(x))}</div></div>`).join("") : "");
+    $("#bandeja").innerHTML = '<div class="empty">Nada pendiente.</div>' + (r.length ? `<div class="sec">Última ejecución</div>` + r.map(x => `<div>${esc(SALEN[x.tool] || x.tool)} <span class="pill ${clsEfecto(x.estado)}">${esc(x.estado.replaceAll("_", " "))}</span><div class="muted">${esc(resumenEjecucion(x))}</div></div>`).join("") : "");
     return;
   }
   if (p.tipo === "aclaracion") {
-    $("#bandeja").innerHTML = `<p>${esc(p.pregunta)}</p><p class="muted">Router: ${esc(p.justificacion)} · confianza ${p.confianza}</p>
+    $("#bandeja").innerHTML = `<p>${esc(p.pregunta)}</p><p class="muted solo-tec">Router: ${esc(p.justificacion)} · confianza ${p.confianza}</p>
       <div class="row">${p.opciones.map(o => `<button class="${p.candidatos.includes(o) ? "pri" : ""}" data-ag="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
     document.querySelectorAll("[data-ag]").forEach(b => b.onclick = () => accion(`/api/conversaciones/${actual}/aclaracion`, {agente: b.dataset.ag}));
     return;
   }
   const a = p.accion;
   let h = `<div><span class="pill solid-${a.riesgo === "alto" ? "bad" : a.riesgo === "medio" ? "warn" : "ok"}">riesgo ${esc(a.riesgo)}</span>
-    <span class="pill ${a.efecto_externo ? "info" : ""}">${a.efecto_externo ? "sale del estudio" : "interno"}</span><span class="pill">v${a.version}</span>
-    ${(a.agentes?.length ? a.agentes : [a.agente]).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>
+    <span class="pill ${a.efecto_externo ? "info" : ""}">${a.efecto_externo ? "sale del estudio" : "interno"}</span><span class="solo-tec"><span class="pill">v${a.version}</span>
+    ${(a.agentes?.length ? a.agentes : [a.agente]).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</span></div>
     <p style="margin:8px 0 2px"><b>${esc(a.resumen)}</b></p><div class="muted">${esc(a.justificacion)}</div>`;
   if (a.observaciones?.length) h += `<div class="obs"><b>Para revisar</b><ul>${a.observaciones.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>`;
   a.operaciones.forEach((o, i) => {
-    h += `<div class="op"><b>${i + 1}. ${esc(o.descripcion)}</b> <span class="muted">(${esc(o.agente || a.agente)} · ${esc(o.tool)})</span>`;
+    h += `<div class="op"><b>${i + 1}. ${esc(o.descripcion)}</b> <span class="muted solo-tec">(${esc(o.agente || a.agente)} · ${esc(o.tool)})</span>`;
     const df = o.args.datos_fiscales;
     if (df) h += `<div class="out" style="margin-top:6px"><b>Datos fiscales que se envían</b> <span class="muted">(se aprueban tal cual)</span>
       <table><tr><td>Comprobante</td><td>Factura C · punto de venta ${df.punto_venta}</td></tr>
@@ -275,7 +309,7 @@ function renderBandeja() {
       <tr><td>Condición IVA</td><td>${({1: "Responsable inscripto", 5: "Consumidor final", 6: "Monotributo"})[df.condicion_iva_receptor] ?? df.condicion_iva_receptor}</td></tr>
       <tr><td>Fecha</td><td>${esc(df.fecha_cbte)}</td></tr><tr><td>Importe</td><td><b>$ ${Number(df.importe).toLocaleString("es-AR")}</b></td></tr></table></div>`;
     if ("cuerpo" in o.args) h += `<textarea data-i="${i}" data-k="cuerpo" aria-label="Texto del mensaje ${i + 1}">${esc(o.args.cuerpo)}</textarea>`;
-    h += `<details><summary>argumentos</summary><pre style="white-space:pre-wrap;font-size:11.5px">${esc(JSON.stringify(o.args, null, 1)).slice(0, 1500)}</pre></details></div>`;
+    h += `<details class="solo-tec"><summary>argumentos</summary><pre style="white-space:pre-wrap;font-size:11.5px">${esc(JSON.stringify(o.args, null, 1)).slice(0, 1500)}</pre></details></div>`;
   });
   h += `<textarea id="corr" rows="2" placeholder="Corrección para los agentes (para Modificar). Ej.: la nueva fecha es el 23/12" style="margin-top:8px"></textarea>
     <div class="row"><button class="ok" id="ap">Aprobar</button><button id="mo">Modificar</button><button class="bad" id="re">Rechazar</button></div>
@@ -477,6 +511,7 @@ $("#reset").onclick = async () => { if (!confirm("¿Volver la base a los datos d
 const COND = {consumidor_final: "Consumidor final", monotributo: "Monotributo", responsable_inscripto: "Resp. inscripto"};
 async function cargarClientes() {
   const cs = await api("/api/clientes"), sel = $("#cliente").value;
+  window._clientes = Object.fromEntries(cs.map(c => [c.id, c.nombre]));
   $("#cliente").innerHTML = '<option value="">General (sin cliente)</option>' + cs.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
   $("#cliente").value = sel;
   $("#obr-cliente").innerHTML = cs.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
@@ -504,6 +539,9 @@ document.querySelectorAll("[data-dt]").forEach(b => b.onclick = () => {
 });
 $("#abrir-datos").onclick = async () => { await cargarClientes(); $("#datos").showModal(); };
 $("#cerrar-datos").onclick = () => $("#datos").close();
+$("#tecnico > h2").onclick = () => tecnico(!$("#tecnico").classList.contains("abierto"));
+$("#tecnico > h2").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#tecnico > h2").click(); } };
+try { tecnico(localStorage.getItem("mora.tecnico") === "1"); } catch (e) { tecnico(false); }
 $("#guardar").onclick = () => { if (actual) location.href = `/api/conversaciones/${actual}/export`; };
 init();
 </script>
