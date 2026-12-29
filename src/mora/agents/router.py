@@ -116,6 +116,8 @@ Regla de frontera: si el pedido es sobre una obra pero habla de dinero -> admini
 fechas o avance -> proyectos. "¿Cuándo me paga Gómez?" es administrativo. "¿Cuándo entrego los renders
 de Gómez?" es proyectos. "Armame el calendario de diciembre" o "programá el reel del viernes" es contenidos;
 "escribime el guion de un reel sobre iluminación" o "redactame el texto del carrusel de Ríos" es creador.
+Si el pedido nombra un día o una fecha para publicar y no pide escribir, redactar ni guion, es contenidos:
+"necesito un reel con tips de iluminación para el viernes" es contenidos (lo arma y lo programa).
 Si el pedido mezcla tareas de áreas DISTINTAS (ej. "facturale el saldo a Gómez y avisale que se atrasan
 los muebles"), devolvé `subpedidos` (2 o 3) con el texto de cada tarea, manteniendo los nombres necesarios
 ("avisale a Gómez que se atrasan los muebles"). Si es una sola tarea, dejá `subpedidos` vacío.
