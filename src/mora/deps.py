@@ -45,7 +45,7 @@ class Deps:
         s = settings or load_settings()
         db = Database(s)
         db.init_schema()
-        if seed:
+        if seed and not s.produccion:  # en producción la base arranca vacía: nada de datos de ejemplo
             db.seed(s.seed_dir)
         return cls(settings=s, db=db, policy=ToolPolicy(build_registry()),
                    facturacion=facturacion or proveedor_facturacion(s, db), marca=load_skill(s.skills_dir, "identidad-marca"),

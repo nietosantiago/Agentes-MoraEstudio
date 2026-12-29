@@ -1,0 +1,27 @@
+# Blueprint de Render: la app en producción (plan gratuito). La base es un Postgres de Neon.
+# Los secretos (sync: false) se cargan a mano en el panel de Render, nunca en este archivo.
+# Paso a paso: docs/despliegue_render.md
+services:
+  - type: web
+    name: mora-estudio
+    runtime: docker
+    plan: free
+    region: virginia            # misma zona que la base de Neon (aws-us-east-1)
+    branch: main
+    autoDeploy: true            # cada merge a main se publica solo
+    healthCheckPath: /health/ready
+    envVars:
+      - key: MORA_ENTORNO
+        value: produccion
+      - key: MORA_AUTH
+        value: "1"
+      - key: MORA_LLM
+        value: gemini
+      - key: MORA_GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: MORA_FACTURACION
+        value: mock             # pasar a "arca" cuando esté el certificado de producción
+      - key: MORA_DATABASE_URL  # cadena de conexión de Neon (proyecto mora-estudio)
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

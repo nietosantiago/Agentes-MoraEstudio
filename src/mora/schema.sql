@@ -67,3 +67,14 @@ CREATE TABLE IF NOT EXISTS auditoria (       -- evidencia de decisiones y efecto
   actor TEXT,                                -- agente(s), disenadora, ejecutor
   accion_id TEXT, version INTEGER, accion_hash TEXT,
   detalle TEXT, creado TEXT);
+
+CREATE TABLE IF NOT EXISTS usuarios (        -- acceso a la consola (MORA_AUTH=1), se crean por CLI
+  id TEXT PRIMARY KEY, usuario TEXT UNIQUE NOT NULL, nombre TEXT,
+  rol TEXT NOT NULL,                         -- admin | estudio
+  clave_hash TEXT NOT NULL,                  -- scrypt con sal, nunca la contraseña
+  activo INTEGER NOT NULL DEFAULT 1, intentos_fallidos INTEGER NOT NULL DEFAULT 0, bloqueado_hasta TEXT,
+  creado TEXT, ultimo_ingreso TEXT);
+
+CREATE TABLE IF NOT EXISTS sesiones (
+  token_hash TEXT PRIMARY KEY,               -- SHA-256 del token de la cookie
+  usuario_id TEXT NOT NULL, creada TEXT, expira TEXT NOT NULL, ip TEXT);
