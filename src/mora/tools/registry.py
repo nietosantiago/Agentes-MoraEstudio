@@ -60,6 +60,9 @@ class ToolSpec:
     # Completa argumentos de forma DETERMINÍSTICA al proponer (no los decide el LLM), para que la
     # diseñadora apruebe exactamente lo que se va a enviar. Ej.: datos fiscales de una factura.
     preparar: Callable[[ToolContext, dict[str, Any]], dict[str, Any]] | None = field(default=None)
+    # La precondición se revisa también al PROPONER (solo si no depende de otras operaciones del mismo pedido):
+    # así el agente corrige antes de que la diseñadora apruebe algo que después se bloquearía.
+    revisar_al_proponer: bool = False
 
     def validar(self, args: dict[str, Any]) -> BaseModel:
         return self.args_model.model_validate(args)
@@ -116,6 +119,11 @@ class ToolPolicy:
         spec.validar(op.args)
         return spec
 
+    def revisar_propuesta(self, ctx: "ToolContext", agente: str, op: Operacion) -> None:
+        spec = self.validar_operacion(agente, op)
+        if spec.revisar_al_proponer and spec.precondicion:
+            spec.precondicion(ctx, spec.validar(op.args))
+
     def clasificar(self, agente: str, ops: list[Operacion]) -> tuple[str, bool]:
         specs = [self.validar_operacion(agente, o) for o in ops]
         riesgo = max((s.riesgo for s in specs), key=NIVEL_RIESGO.__getitem__)
@@ -135,9 +143,10 @@ def build_registry() -> dict[str, ToolSpec]:
     from . import administrativo as adm
     from . import comercial as com
     from . import contenidos as con
+    from . import creador as cre
     from . import proyectos as pro
 
-    C, CO, A, P = "comercial", "contenidos", "administrativo", "proyectos"
+    C, CO, A, P, CR = "comercial", "contenidos", "administrativo", "proyectos", "creador"
     f = frozenset
     specs = [
         # --- comercial
@@ -158,11 +167,23 @@ def build_registry() -> dict[str, ToolSpec]:
         ToolSpec("calendario_contenidos", "Posts programados o publicados de un mes (YYYY-MM).",
                  con.CalendarioArgs, con.calendario_contenidos, "lectura", 1, "bajo", f({CO})),
         ToolSpec("pilares_contenido", "Pilares de contenido y frecuencia de publicación de la marca.",
-                 con.SinArgs, con.pilares_contenido, "lectura", 1, "bajo", f({CO})),
+                 con.SinArgs, con.pilares_contenido, "lectura", 1, "bajo", f({CO, CR})),
         ToolSpec("obras_publicables", "Obras con permiso del cliente para mostrarse en redes.",
-                 con.SinArgs, con.obras_publicables, "lectura", 1, "bajo", f({CO})),
-        ToolSpec("programar_posts", "Deja posts programados en el calendario para publicarse. EFECTO EXTERNO.",
-                 con.ProgramarPostsArgs, con.programar_posts, "externa", 3, "medio", f({CO})),
+                 con.SinArgs, con.obras_publicables, "lectura", 1, "bajo", f({CO, CR})),
+        ToolSpec("programar_posts", "Deja posts programados en el calendario para publicarse. Las fechas tienen que "
+                 "ser posteriores a hoy. EFECTO EXTERNO.",
+                 con.ProgramarPostsArgs, con.programar_posts, "externa", 3, "medio", f({CO}),
+                 precondicion=con.pre_programar_posts, revisar_al_proponer=True),
+        # --- creador de contenido (escribe la pieza; no publica ni programa)
+        ToolSpec("estilo_visual", "Paleta, materiales y fotografía de la marca. Usar para el brief visual.",
+                 cre.SinArgs, cre.estilo_visual, "lectura", 1, "bajo", f({CR})),
+        ToolSpec("piezas_guardadas", "Piezas de la biblioteca (aprobadas o programadas), las más nuevas primero. "
+                 "El creador la usa para no repetir temas; contenidos, para programar una pieza ya escrita.",
+                 cre.PiezasArgs, cre.piezas_guardadas, "lectura", 1, "bajo", f({CR, CO})),
+        ToolSpec("guardar_pieza", "Guarda en la biblioteca una pieza completa (caption, variante, hashtags, guion por "
+                 "slide/escena y brief visual). No publica ni programa nada.",
+                 cre.GuardarPiezaArgs, cre.guardar_pieza, "interna", 2, "bajo", f({CR}),
+                 precondicion=cre.pre_guardar_pieza, revisar_al_proponer=True),
         # --- administrativo (plata)
         ToolSpec("consultar_precios", "Lista de precios vigente (tabla exacta).",
                  adm.PreciosArgs, adm.consultar_precios, "lectura", 1, "bajo", f({A})),

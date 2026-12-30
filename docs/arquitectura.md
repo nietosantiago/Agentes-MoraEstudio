@@ -8,7 +8,7 @@
 ┌──────────────────────────────────────────────────────────┐
 │ Interfaz: FastAPI + UI mínima (src/mora/api.py, static/) │  + CLI (mora chat / eval-router)
 ├──────────────────────────────────────────────────────────┤
-│ Grafo LangGraph: router + 4 agentes + HITL + ejecutor    │  src/mora/graph.py
+│ Grafo LangGraph: router + 5 agentes + HITL + ejecutor    │  src/mora/graph.py
 ├──────────────────────────────────────────────────────────┤
 │ Tools por agente + Policy Gate + integraciones           │  src/mora/tools/, integrations/
 │   facturación (interfaz; mock hasta elegir API)          │
@@ -21,7 +21,7 @@
 
 ## 2. ¿Por qué multiagente? (requisito B)
 
-Los cuatro roles tienen **herramientas distintas, permisos distintos y niveles de riesgo distintos** (ver la tabla de tools en [`agentes.md`](agentes.md)). Emitir una factura (riesgo alto, irreversible) no es lo mismo que sugerir un post (riesgo medio) o consultar hitos (lectura). Esa separación está en el código, no solo en los prompts:
+Los roles tienen **herramientas distintas, permisos distintos y niveles de riesgo distintos** (ver la tabla de tools en [`agentes.md`](agentes.md)). Emitir una factura (riesgo alto, irreversible) no es lo mismo que sugerir un post (riesgo medio) o consultar hitos (lectura). Esa separación está en el código, no solo en los prompts:
 
 - `ToolPolicy.lectura(agente)` / `propuesta(agente)`: cada agente ve y puede proponer **solo** sus tools.
 - Un agente que intenta usar una tool ajena recibe `PolicyError` como observación (hay test).

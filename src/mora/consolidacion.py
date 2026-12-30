@@ -16,7 +16,7 @@ import json
 from .contracts import AccionPendiente, Operacion, ResultadoAgente
 
 AREA = {"comercial": "Comercial", "contenidos": "Contenidos", "administrativo": "Administración",
-        "proyectos": "Proyectos"}
+        "proyectos": "Proyectos", "creador": "Creación de contenido"}
 TOOLS_MENSAJE = {"enviar_mensaje", "enviar_recordatorio_cobro", "enviar_presupuesto"}
 TOOLS_PLATA = {"emitir_factura", "enviar_recordatorio_cobro", "registrar_cobro"}
 NIVEL = {"bajo": 0, "medio": 1, "alto": 2}
@@ -109,7 +109,30 @@ def consolidar(resultados: list[tuple[str, ResultadoAgente]], *, turno: int, ver
         operaciones=ops, riesgo=max(specs_riesgo, key=NIVEL.__getitem__),
         efecto_externo=any(r.accion.efecto_externo for _, r in resultados if r.accion),
         version=version, agentes=agentes_con_accion, observaciones=observaciones)
-    return respuesta, _aplicar_cambios(accion, cambios), meta
+    return respuesta, _unir_pieza_y_post(_aplicar_cambios(accion, cambios)), meta
+
+
+CAMPOS_PIEZA = ("texto", "hashtags", "brief_visual", "formato", "obra_id", "red", "pilar")
+
+
+def _unir_pieza_y_post(accion: AccionPendiente) -> AccionPendiente:
+    """Creador + contenidos en el mismo pedido ("escribime un carrusel y programalo"): lo que se programa tiene
+    que ser exactamente la pieza escrita. Se copia DESPUÉS de las ediciones de la diseñadora, así lo que
+    aprueba en la pieza es lo que sale en el post."""
+    ops = list(accion.operaciones)
+    pieza = next((o for o in ops if o.tool == "guardar_pieza"), None)
+    progs = [i for i, o in enumerate(ops) if o.tool == "programar_posts"]
+    if not pieza or not progs:
+        return accion
+    obs = [o for o in accion.observaciones if "pieza nueva" not in o]
+    posts = ops[progs[0]].args.get("posts") or []
+    if len(progs) == 1 and len(posts) == 1:
+        post = {**posts[0], **{k: pieza.args[k] for k in CAMPOS_PIEZA if pieza.args.get(k) is not None}}
+        ops[progs[0]] = ops[progs[0]].model_copy(update={"args": {**ops[progs[0]].args, "posts": [post]}})
+        obs.append("El post programado usa el texto de la pieza nueva: si editás la pieza, el post cambia igual.")
+    else:
+        obs.append("Se programan varios posts: ninguno usa la pieza nueva. Podés programarla aparte después.")
+    return accion.model_copy(update={"operaciones": ops, "observaciones": obs})
 
 
 def _aplicar_cambios(accion: AccionPendiente, cambios: dict[str, dict] | None) -> AccionPendiente:

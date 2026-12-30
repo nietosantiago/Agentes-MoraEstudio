@@ -21,8 +21,12 @@ SENALES: dict[str, list[tuple[str, float]]] = {
                   ("mensaje directo", 1.5), ("quiere contratar", 2), ("captar", 2)],
     "contenidos": [("post", 2.5), ("posteo", 2.5), ("publicacion", 2.5), ("publicar", 2), ("redes", 2.5),
                    ("reel", 2.5), ("carrusel", 2.5), ("historia de instagram", 2.5), ("historias", 1.5),
-                   ("contenido", 2.5), ("hashtag", 2.5), ("copy", 2), ("feed", 2.5), ("engagement", 2.5),
-                   ("seguidores", 2), ("grilla", 1.5)],
+                   ("contenido", 2.5), ("hashtag", 2.5), ("feed", 2.5), ("engagement", 2.5),
+                   ("seguidores", 2), ("grilla", 1.5), ("program", 1.5), ("calendario", 2)],
+    # El creador ESCRIBE la pieza; contenidos decide qué y cuándo se publica.
+    "creador": [("escribime", 3.5), ("escribime un", 1.5), ("escribir", 2), ("redact", 3.5), ("guion", 3.5), ("caption", 3), ("copy", 3),
+                ("textos", 2), ("texto de", 2), ("variante", 2.5), ("brief", 3.5), ("hermana", 2), ("disenadora grafica", 2), ("pieza", 2.5), ("biblioteca", 3),
+                ("slide", 2.5), ("escena", 2)],
     "administrativo": [("factur", 2.5), ("cobr", 2.5), ("pago", 2), ("pague", 1.5), ("sena", 2), ("saldo", 2),
                        ("presupuest", 3), ("cotiz", 3), ("precio", 2.5), ("cuanto cobro", 2.5),
                        ("cuanto sale", 2), ("me debe", 2.5), ("me deben", 2.5), ("deuda", 2.5),
@@ -102,12 +106,18 @@ def rutear_por_reglas(texto: str, umbral: float = 0.6) -> DecisionRouter:
 SYSTEM = """Sos el router de un estudio de diseño de interiores que lleva una diseñadora que trabaja sola.
 Recibís pedidos en lenguaje natural de la diseñadora y elegís UN agente:
 - comercial: leads y posibles clientes: calificar consultas nuevas, responderles, hacer seguimiento.
-- contenidos: redes sociales: calendario de publicaciones, borradores de posts, copys, ideas.
+- contenidos: PLANIFICA las redes: calendario de publicaciones, qué se publica y cuándo, programar posts,
+  qué hay programado, ideas sueltas.
+- creador: ESCRIBE una pieza para redes: caption completo, guion de reel o textos de carrusel slide por
+  slide, variantes de copy, brief visual para la diseñadora gráfica.
 - administrativo: PLATA. Presupuestos, precios, facturas, cobros, pagos, señas, saldos, cuánto facturó.
 - proyectos: TIEMPO. Obras en curso: fechas, hitos, entregables, plazos, atrasos, visitas, proveedores.
 Regla de frontera: si el pedido es sobre una obra pero habla de dinero -> administrativo; si es sobre
 fechas o avance -> proyectos. "¿Cuándo me paga Gómez?" es administrativo. "¿Cuándo entrego los renders
-de Gómez?" es proyectos.
+de Gómez?" es proyectos. "Armame el calendario de diciembre" o "programá el reel del viernes" es contenidos;
+"escribime el guion de un reel sobre iluminación" o "redactame el texto del carrusel de Ríos" es creador.
+Si el pedido nombra un día o una fecha para publicar y no pide escribir, redactar ni guion, es contenidos:
+"necesito un reel con tips de iluminación para el viernes" es contenidos (lo arma y lo programa).
 Si el pedido mezcla tareas de áreas DISTINTAS (ej. "facturale el saldo a Gómez y avisale que se atrasan
 los muebles"), devolvé `subpedidos` (2 o 3) con el texto de cada tarea, manteniendo los nombres necesarios
 ("avisale a Gómez que se atrasan los muebles"). Si es una sola tarea, dejá `subpedidos` vacío.
@@ -132,8 +142,9 @@ def pregunta_aclaracion(texto: str, d: DecisionRouter) -> dict:
     sc = puntajes(texto)
     candidatos = [a for a, s in sorted(sc.items(), key=lambda kv: -kv[1]) if s > 0][:2] or list(AGENTES)
     return {
-        "pregunta": "No estoy segura de a qué área va tu pedido. ¿Es sobre leads (comercial), redes (contenidos), "
-                    "plata —presupuesto, factura o cobro— (administrativo) o tiempos de obra (proyectos)?",
+        "pregunta": "No estoy segura de a qué área va tu pedido. ¿Es sobre leads (comercial), planificar redes "
+                    "(contenidos), escribir una pieza (creador), plata —presupuesto, factura o cobro— "
+                    "(administrativo) o tiempos de obra (proyectos)?",
         "candidatos": candidatos, "opciones": list(AGENTES),
         "confianza": d.confianza, "justificacion": d.justificacion,
     }

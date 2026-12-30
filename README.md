@@ -12,12 +12,13 @@ Las diseñadoras de interiores que trabajan solas pierden buena parte de la sema
 Una diseñadora de interiores con un estudio en funcionamiento en Santa Fe (caso real). Usa el sistema como asistente: le pide cosas en lenguaje natural ("Facturale el saldo a Gómez", "¿Qué entregas tengo esta semana?") y aprueba, corrige o rechaza todo lo que el sistema quiera hacer hacia afuera.
 
 ## Descripción
-Un **router** interpreta cada pedido y lo **delega** a uno o varios de cuatro agentes especializados:
+Un **router** interpreta cada pedido y lo **delega** a uno o varios de cinco agentes especializados:
 
 | Agente | Responsabilidad |
 |---|---|
 | **Comercial** | Calificar consultas nuevas (A/B/C), responderlas y hacer seguimiento de leads |
-| **Contenidos** | Calendario editorial y borradores de posts (copy, hashtags y brief visual en texto) |
+| **Contenidos** | **Planifica** las redes: calendario editorial, qué se publica y cuándo, programar posts |
+| **Creador** | **Escribe** la pieza completa: caption y variante, guion por slide o escena, hashtags y brief visual en texto; la guarda en una biblioteca (agregado después de la entrega del TFI) |
 | **Administrativo** | **Plata**: presupuestos, facturación y seguimiento de cobros |
 | **Proyectos** | **Tiempo**: hitos, entregables, plazos, atrasos y visitas de obra |
 
@@ -70,7 +71,7 @@ flowchart TD
 Más detalle: [`docs/arquitectura.md`](docs/arquitectura.md) · [`docs/agentes.md`](docs/agentes.md)
 
 ## Decisiones técnicas
-- **Multiagente, no agente único.** Los cuatro roles tienen herramientas, permisos y riesgos distintos: emitir una factura (irreversible, riesgo alto) no es lo mismo que sugerir un post. La separación está en el código: cada agente ve y puede proponer **solo** sus tools, y el riesgo de cada acción lo define el registry, no el LLM. Un agente único vería las 24 tools en cada decisión.
+- **Multiagente, no agente único.** Los roles tienen herramientas, permisos y riesgos distintos: emitir una factura (irreversible, riesgo alto) no es lo mismo que sugerir un post. La separación está en el código: cada agente ve y puede proponer **solo** sus tools, y el riesgo de cada acción lo define el registry, no el LLM. Un agente único vería las 27 tools en cada decisión.
 - **Router + delegación + consolidación.** La mayoría de los pedidos son de una sola área: el router delega a un agente y el consolidador pasa la propuesta sin cambios. Cuando un pedido mezcla áreas, delega en paralelo y consolida. La frontera más delicada (**administrativo = plata, proyectos = tiempo**) está en los prompts, en las tools de cada agente y en el dataset de evaluación.
 - **Preguntar en vez de adivinar.** Debajo de un umbral de confianza (0,6) el router pide aclaración. Un router que deriva mal con seguridad es peor que uno que pregunta.
 - **Modelo: Gemini.** Es el proveedor usado en el curso; tiene structured output nativo con JSON Schema (justo lo que necesitan el router y el agent loop) y costo bajo por consulta (medido en las trazas). Queda detrás de una interfaz, así que se puede cambiar de proveedor sin tocar los agentes.
@@ -299,7 +300,7 @@ modelo; cada propuesta, decisión humana y efecto queda en la tabla `auditoria` 
 
 | # | Requisito | Dónde se ve |
 |---|---|---|
-| 1 | Capacidad agéntica (≥ 2 tools, manejo de errores) | Router con delegación en paralelo y aclaración; 4 agentes con sus tools y agent loop con Gemini ([agentes](docs/agentes.md)); fallas de herramientas en la suite |
+| 1 | Capacidad agéntica (≥ 2 tools, manejo de errores) | Router con delegación en paralelo y aclaración; 5 agentes con sus tools y agent loop con Gemini ([agentes](docs/agentes.md)); fallas de herramientas en la suite |
 | 2 | Skill reutilizable | `skills/identidad-marca/`, cargada por todos los agentes con *progressive disclosure* |
 | 3 | Estado y memoria | Estado de LangGraph con checkpoints en SQLite o Postgres; conversaciones retomables (pestaña *Traza*) |
 | 4 | Human-in-the-Loop | `interrupt()` antes del ejecutor; aprobar, modificar (nueva versión) o rechazar; 409 ante versiones viejas; ledger de idempotencia |

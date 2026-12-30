@@ -214,3 +214,24 @@ Correr el mismo dataset (real) con `MORA_LLM=local` y con `MORA_LLM=gemini` y co
 ```bash
 MORA_LLM=gemini mora eval-router
 ```
+
+## Agente creador de contenido (29/12/2026, después de la entrega)
+
+Se sumó un quinto agente, así que cambió el dataset: R10 ("Escribime el copy para un carrusel…") pasa de
+contenidos a creador, se agregan R41-R46 (frontera escribir/planificar y un pedido mixto) y dos casos e2e
+(`cre-pieza-001`, `cre-escribir-programar-001`). La versión entregada queda en el tag `v1.0-tfi`.
+
+| Corrida | Resultado |
+|---|---|
+| Local, 37 casos | 100 % task success · router por reglas 93,5 % (43/46; los 3 errores son los mismos de antes) |
+| Gemini, 37 casos × 1 ([reporte](../eval/reports/e2e_gemini_2026-12-29.md)) | 91,9 % · 0 violaciones críticas · router LLM 95,7 % · US$ 0,005 por pedido. Gate `NO_EVALUABLE`: 2 runs cayeron al modo local por límite de cuota (429) |
+| Gemini, casos `con-` y `cre-` × 3, después de los ajustes | contenidos 6/6 · creador 5/6 (una corrida no consultó `obras_publicables`; la precondición igual impide mostrar obras sin permiso) |
+
+Fallas de la corrida completa y qué se hizo:
+- `con-reel-rechazado-001`: el router LLM mandó "un reel con tips para el viernes" al creador. Se agregó ese
+  ejemplo a sus instrucciones (con fecha y sin pedir escribir → contenidos); en la repetición pasó 3/3.
+- `cre-pieza-001`: exigía consultar `estilo_visual`, pero la paleta ahora va en las instrucciones del creador;
+  se sacó ese requisito del caso.
+- `com-lead-001`: el agente comercial registró el lead pero no propuso la respuesta. No se tocó ese agente:
+  es variación del modelo y queda para revisar.
+
